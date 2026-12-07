@@ -1,12 +1,368 @@
 import { useState } from 'react'
 import './App.css'
 
+import { myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion } from './routes';
+
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
+  const [inputText, setInputText] = useState("");
+  const [selectedCards, setSelectedCards] = useState([]);
 
-  return(
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isGuest, setIsGuest] = useState(false);
+  const [currentPage, setCurrentPage] = useState("collection");
+  const [selectedCollection, setSelectedCollection] = useState("");
+  const [newCollection, setNewCollection] = useState("");
+
+
+  const cards =[
+    { id: 1, title: "_id", description: "Tempt with Bunnies" },
+    { id: 2, title: "_id", description: "Endsong's Eviscerator" },
+    { id: 3, title: "-id", description:"Shattered Angel" },
+  ]
+
+  const [collections, setCollections] = useState([
+  {
+    id: 1,
+    name: "Favorites",
+    cards: []
+  }]);
+
+  const publicCollections = [
+  {
+    id: 1,
+    owner: "Alice",
+    name: "Commander Deck"
+  },
+  {
+    id: 2,
+    owner: "Bob",
+    name: "Angel Collection"
+  }
+];
+
+  //handling login, logout in react return component
+function handleLogin() {
+  if (username.trim() === "" || password.trim() === "") {
+    alert("Please enter a username and password.");
+    return;
+  }
+
+  // Later you can replace this with a database/API call
+  setLoggedIn(true);
+}
+
+//handle create account
+function handleCreateAccount(){
+  if (username.trim() === "" || password.trim() === "") {
+    alert("Enter a username and password.");
+    return;
+  }
+
+  alert(`Account created for ${username}`);
+}
+
+//checkbox for search.
+  function handleCheckboxChange(cardId) {
+    setSelectedCards((prev) => {
+      if (prev.includes(cardId)) {
+        return prev.filter((id) => id !== cardId);
+      }
+
+      return [...prev, cardId];
+    });
+  }
+
+  //render my collection
+  function renderMyCollection() {
+  return (
     <>
+      <h2>My Collections</h2>
 
+      {collections.map((collection) => (
+        <div className="card" key={collection.id}>
+          <h3>{collection.name}</h3>
+
+          <p>
+            {collection.cards.length} cards in collection
+          </p>
+
+          {collection.cards.length > 0 && (
+            <ul>
+              {collection.cards.map((card, index) => (
+                <li key={index}>
+                  {card.description}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </>
+  );
+}
+
+//add collection
+function createCollection() {
+
+  if (!newCollection.trim()) {
+    alert("Please enter a name.");
+    return;
+  }
+
+  const collection = {
+    id: Date.now(),
+    name: newCollection,
+    cards: []
+  };
+
+  setCollections([...collections, collection]);
+
+  setNewCollection("");
+}
+
+//render add collection
+function renderAddCollection() {
+  return (
+    <div className="card">
+      <h2>Create Collection</h2>
+
+      <input
+        type="text"
+        placeholder="Collection Name"
+        value={newCollection}
+        onChange={(e) =>
+          setNewCollection(e.target.value)
+        }
+      />
+
+      <button onClick={createCollection}>
+        Create Collection
+      </button>
+    </div>
+  );
+}
+
+//delete collection
+function deleteCollection(id) {
+
+  setCollections(
+    collections.filter(
+      (collection) => collection.id !== id
+    )
+  );
+}
+
+//render delete collection
+function renderEditCollection() {
+  return (
+    <>
+      <h2>Edit Collections</h2>
+
+      {collections.map((collection) => (
+        <div
+          key={collection.id}
+          className="card"
+        >
+          <h3>{collection.name}</h3>
+
+          <button
+            onClick={() =>
+              deleteCollection(collection.id)
+            }
+          >
+            Delete Collection
+          </button>
+        </div>
+      ))}
+    </>
+  );
+}
+
+//renderOthersCollection
+function renderOthersCollection() {
+  return (
+    <>
+      <h2>Other Collections</h2>
+
+      {publicCollections.map((collection) => (
+        <div
+          className="card"
+          key={collection.id}
+        >
+          <h3>{collection.name}</h3>
+
+          <p>Created by {collection.owner}</p>
+        </div>
+      ))}
+    </>
+  );
+}
+
+//Add card to collection
+function renderAddCardsPage(card) {
+
+  if (!selectedCollection) {
+    alert("Choose a collection.");
+    return;
+  }
+
+  setCollections(
+    collections.map((collection) => {
+
+      if (
+        collection.id === Number(selectedCollection)
+      ) {
+        return {
+          ...collection,
+          cards: [...collection.cards, card]
+        };
+      }
+
+      return collection;
+    })
+  );
+}
+
+//AI
+function renderAiSuggestions() {
+
+  return (
+
+    <>
+      <div className="card">
+
+        <h2>Ask Gemini</h2>
+
+        <input
+          type="text"
+          placeholder="Enter Text"
+          value={inputText}
+          onChange={(e) =>
+            setInputText(e.target.value)
+          }
+        />
+
+        <button
+          onClick={() =>
+            submitToGemini(
+              selectedCards,
+              inputText,
+              setResponse
+            )
+          }
+        >
+          Get Recommendation
+        </button>
+
+        <p>{response}</p>
+
+      </div>
+
+      <div className="card-container">
+
+        {cards.map((card) => (
+
+          <div
+            className="select-card"
+            key={card.id}
+          >
+
+            <input
+              type="checkbox"
+              className="card-checkbox"
+              checked={selectedCards.includes(card.id)}
+              onChange={() =>
+                handleCheckboxChange(card.id)
+              }
+            />
+
+            <h3>{card.title}</h3>
+
+            <p>{card.description}</p>
+
+          </div>
+
+        ))}
+
+      </div>
+    </>
+
+  );
+}
+
+//page title
+function getPageTitle() {
+
+  switch(currentPage) {
+
+    case "collection":
+      return "My Collections";
+
+    case "create":
+      return "Create Collection";
+
+    case "cards":
+      return "Add Cards";
+
+    case "edit":
+      return "Edit Collections";
+
+    case "others":
+      return "Others Collections";
+
+    case "ai":
+      return "AI Suggestions";
+
+    default:
+      return "Game Center";
+  }
+}
+
+  //login
+  if (!loggedIn) {
+    return (
+      <div className="login-page">
+        <div className="login-card">
+          <h1>Game Center</h1>
+          <p className="login-subtitle">
+            Manage your collection, review your collection
+          </p>
+
+          <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button className="login-btn" onClick={handleLogin}>
+            Login
+          </button>
+
+          <button className="create-btn" onClick={handleCreateAccount}>
+            Create Account
+          </button>
+
+          <button className="guest-btn" onClick={() => {setLoggedIn(true);setIsGuest(true);}}>
+            Continue as Guest
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return( //Dashboard
+    <>
     <div className="container" id="left_sidebar">
       <aside className="sidebar">
         <div className="logo">
@@ -14,53 +370,50 @@ function App() {
         </div>
 
         <ul className="menu">
-          <li>Dashboard</li>
-          <li>Users</li>
-          <li>Reports</li>
-          <li>Settings</li>
+          <li onClick={() => setCurrentPage("collection")}>My Collection</li>
+          <li onClick={() => setCurrentPage("create")}>Add to Collection</li>
+          <li onClick={() => setCurrentPage("edit")}>Edit Collection</li>
+          <li onClick={() => setCurrentPage("others")}>Others Collections</li>
+          <li onClick={() => setCurrentPage("ai")}>Ai Suggestions</li>
         </ul>
       </aside>
 
       <div className="main-content" id="right_section">
 
         <nav className="navbar" id="nav">
-          <h1 style={{color: '#374151'}}>Dashboard</h1>
+          <h1 style={{color: '#374151'}}>{getPageTitle()}</h1>
 
           <div className="nav-links">
             <a href="#">Home</a>
-            <a href="#">Profile</a>
-            <a href="#">Logout</a>
+            <a href="#" onClick={(e) => { 
+              e.preventDefault();
+              setLoggedIn(false);
+              setUsername("");
+              setPassword("");
+              setIsGuest(false);
+            }}>Logout</a>
           </div>
         </nav>
 
         <main className="content" id="content_area">
-          <div className="card">
-            <h2>Ask Gemini</h2>
-            <input type="text" placeholder="Enter Text" value={inputText} onChange={(e) => setInputText(e.target.value)}></input>
-            <button onClick={submitToGemini(selectedCards, inputText, setResponse)}>
-              Go
-            </button>
-            <p>{response}</p>
-          </div>
 
-          <h2>Selected IDs: {selectedCards.join(", ")}</h2>
+          {currentPage === "collection" &&
+            renderMyCollection()}
 
-          <div className="card-container">
-        {cards.map((card) => (
-          <div className="select-card" key={card.id}>
-            <input
-              type="checkbox"
-              className="card-checkbox"
-              checked={selectedCards.includes(card.id)}
-              onChange={() => handleCheckboxChange(card.id)}
-            />
+          {currentPage === "create" &&
+            renderAddCollection()}
 
-            <h3>{card.title}</h3>
-            <p>{card.description}</p>
-          </div>
-        ))}
-      </div>
+          {currentPage === "cards" &&
+            renderAddCardsPage()}
 
+          {currentPage === "edit" &&
+            renderEditCollection()}
+
+          {currentPage === "others" &&
+            renderOthersCollection()}
+
+          {currentPage === "ai" &&
+            renderAiSuggestions()}
         </main>
       </div>
     </div>
@@ -68,14 +421,16 @@ function App() {
   );
 }
 
+//submit to gemini advice panel
 async function submitToGemini( background, userQuestion, setResponse) {
 
   let instructions = "You are a helpful assistant who is helping users decide on what game they should try next based on what they like. keep responses short with an answer and a justifiation, each being 1-2 sentences."
 
-  const apiKey = "YOUR_GEMINI_API_KEY";
+  const apiKey = "";
 
   const uri = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
+  let backgroundString = background.join("; ")
   const body = {
       systemInstruction: {
           parts: [
@@ -90,7 +445,7 @@ async function submitToGemini( background, userQuestion, setResponse) {
               role: "user",
               parts: [
                   {
-                      text: background
+                      text: backgroundString
                   },
                   {
                       text: userQuestion
