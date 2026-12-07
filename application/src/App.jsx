@@ -6,12 +6,39 @@ function App() {
   const [inputText, setInputText] = useState("");
   const [selectedCards, setSelectedCards] = useState([]);
 
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [isGuest, setIsGuest] = useState(false);
+
   const cards =[
     { id: 1, title: "_id", description: "Tempt with Bunnies" },
     { id: 2, title: "_id", description: "Endsong's Eviscerator" },
     { id: 3, title: "-id", description:"Shattered Angel" },
   ]
 
+  //handling login, logout in react return component
+function handleLogin() {
+  if (username.trim() === "" || password.trim() === "") {
+    alert("Please enter a username and password.");
+    return;
+  }
+
+  // Later you can replace this with a database/API call
+  setLoggedIn(true);
+}
+
+//handle create account
+function handleCreateAccount(){
+  if (username.trim() === "" || password.trim() === "") {
+    alert("Enter a username and password.");
+    return;
+  }
+
+  alert(`Account created for ${username}`);
+}
+
+//checkbox for search.
   function handleCheckboxChange(cardId) {
     setSelectedCards((prev) => {
       if (prev.includes(cardId)) {
@@ -22,9 +49,48 @@ function App() {
     });
   }
 
-  return(
-    <>
+  //login
+  if (!loggedIn) {
+    return (
+      <div className="login-page">
+        <div className="login-card">
+          <h1>Game Center</h1>
+          <p className="login-subtitle">
+            Manage your collection, review your collection
+          </p>
 
+          <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button className="login-btn" onClick={handleLogin}>
+            Login
+          </button>
+
+          <button className="create-btn" onClick={handleCreateAccount}>
+            Create Account
+          </button>
+
+          <button className="guest-btn" onClick={() => {setLoggedIn(true);setIsGuest(true);}}>
+            Continue as Guest
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return( //Dashboard
+    <>
     <div className="container" id="left_sidebar">
       <aside className="sidebar">
         <div className="logo">
@@ -43,11 +109,17 @@ function App() {
       <div className="main-content" id="right_section">
 
         <nav className="navbar" id="nav">
-          <h1 style={{color: '#374151'}}>My Collection</h1>
+          <h1 style={{color: '#374151'}}>{isGuest ? "Guest Collection" : `${username}'s Collection`}</h1>
 
           <div className="nav-links">
             <a href="#">Home</a>
-            <a href="#">Logout</a>
+            <a href="#" onClick={(e) => { 
+              e.preventDefault();
+              setLoggedIn(false);
+              setUsername("");
+              setPassword("");
+              setIsGuest(false);
+            }}>Logout</a>
           </div>
         </nav>
 
@@ -84,6 +156,7 @@ function App() {
   );
 }
 
+//submit to gemini advice panel
 async function submitToGemini( background, userQuestion, setResponse) {
 
   let instructions = "You are a helpful assistant who is helping users decide on what game they should try next based on what they like. keep responses short with an answer and a justifiation, each being 1-2 sentences."
