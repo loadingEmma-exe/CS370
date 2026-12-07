@@ -98,11 +98,10 @@ function handleCreateAccount(){
         </div>
 
         <ul className="menu">
-          <li>Browse</li>
-          <li>My Collection</li>
-          <li>Add to Collection</li>
-          <li>Edit Collection</li>
-          <li>Settings</li>
+          <li onClick={() => setCurrentPage("collection")}>My Collection</li>
+          <li onClick={() => setCurrentPage("create")}>Add to Collection</li>
+          <li onClick={() => setCurrentPage("edit")}>Edit Collection</li>
+          <li onClick={() => setCurrentPage("others")}>Others Collections</li>
         </ul>
       </aside>
 
