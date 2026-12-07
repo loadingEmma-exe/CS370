@@ -104,16 +104,17 @@ function handleCreateAccount(){
 
     <>
       <h2>My Collections</h2>
+      <div className="collection-grid">
+        {collections.map((collection) => (
 
-      {collections.map((collection) => (
-
-        <div key={collection.id} className="card" onClick={() => setSelectedCollectionView(collection)}>
-          <h3>{collection.name}</h3>
-          <p>
-            {collection.games.length} games
-          </p>
-        </div>
-      ))}
+          <div key={collection.id} className="card" onClick={() => setSelectedCollectionView(collection)}>
+            <h3>{collection.name}</h3>
+            <p>
+              {collection.games.length} games
+            </p>
+          </div>
+        ))}
+      </div>
     </>
   );
 }
@@ -214,33 +215,31 @@ function renderEditCollection() {
   return (
     <>
       <h2>Edit Collections</h2>
-      {collections.map((collection) => (
-        <div
-          key={collection.id}
-          className="card">
-          <h3>{collection.name}</h3>
-          <button
-            onClick={() =>
-              deleteCollection(collection.id)
-            }
-          >Delete Collection
-          </button>
-          <hr />
-          {collection.games.map((game) => (
-            <div key={game.id}>
-              {game.title}
-              <button
-                onClick={() =>
-                  removeGame(
-                    collection.id,
-                    game.id
-                  )
-                }
-              >Remove Game</button>
-            </div>
-          ))}
-        </div>
-      ))}
+      <div className="collection-grid">
+        {collections.map((collection) => (
+          <div
+            key={collection.id}
+            className="card">
+            <h3>{collection.name}</h3>
+            <button className="danger-btn" onClick={() => deleteCollection(collection.id)}>Delete Collection</button>
+            <hr />
+            {collection.games.map((game) => (
+              <div key={game.id} className="game-row">
+                <span>{game.title}</span>
+                <button
+                  className="danger-btn"
+                  onClick={() =>
+                    removeGame(
+                      collection.id,
+                      game.id
+                    )
+                  }
+                >Remove</button>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </>
   );
 }
@@ -424,7 +423,7 @@ function updateReview(
 function renderCollectionDetails(collection) {
   return (
     <>
-      <button onClick={() => setSelectedCollectionView(null)}>
+      <button className="back-btn" onClick={() => setSelectedCollectionView(null)}>
         Back
       </button>
       <h2>{collection.name}</h2>

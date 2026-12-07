@@ -251,3 +251,122 @@ body,
 .guest-btn:hover {
     background-color: #f9fafb;
 }
+
+/* Collection layouts */
+
+.collection-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 1rem;
+
+    width: 100%;
+}
+
+/* Collection card */
+
+.collection-card {
+
+    background-color: white;
+
+    border-radius: 1rem;
+
+    padding: 1.5rem;
+
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition: 0.2s;
+}
+
+.collection-card:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 4px 10px rgba(0,0,0,.08);
+
+}
+
+.collection-card h3 {
+
+    color: #374151;
+
+    margin-bottom: .5rem;
+}
+
+.collection-card p {
+
+    color: #6b7280;
+}
+
+/*games*/
+.game-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-top: .75rem;
+
+    padding: .5rem 0;
+}
+
+.game-row span {
+
+    color: #374151;
+
+    font-weight: 500;
+}
+
+/*danger btn*/
+.danger-btn {
+
+    background-color: #dc2626;
+
+    color: white;
+
+    border: none;
+
+    border-radius: .5rem;
+
+    padding: .6rem 1rem;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.danger-btn:hover {
+
+    background-color: #b91c1c;
+}
+
+/*back btn*/
+.back-btn {
+
+    background-color: #2563eb;
+
+    color: white;
+
+    border: none;
+
+    border-radius: .5rem;
+
+    padding: .75rem 1rem;
+
+    cursor: pointer;
+
+    margin-bottom: 1rem;
+}
+
+.back-btn:hover {
+
+    background-color: #1d4ed8;
+}
