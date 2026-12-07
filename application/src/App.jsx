@@ -185,7 +185,7 @@ function renderEditCollection() {
 function renderOthersCollection() {
   return (
     <>
-      <h2>Community Collections</h2>
+      <h2>Other Collections</h2>
 
       {publicCollections.map((collection) => (
         <div
@@ -202,7 +202,7 @@ function renderOthersCollection() {
 }
 
 //Add card to collection
-function addCardToCollection(card) {
+function renderAddCardsPage(card) {
 
   if (!selectedCollection) {
     alert("Choose a collection.");
@@ -224,6 +224,101 @@ function addCardToCollection(card) {
       return collection;
     })
   );
+}
+
+//AI
+function renderAiSuggestions() {
+
+  return (
+
+    <>
+      <div className="card">
+
+        <h2>Ask Gemini</h2>
+
+        <input
+          type="text"
+          placeholder="Enter Text"
+          value={inputText}
+          onChange={(e) =>
+            setInputText(e.target.value)
+          }
+        />
+
+        <button
+          onClick={() =>
+            submitToGemini(
+              selectedCards,
+              inputText,
+              setResponse
+            )
+          }
+        >
+          Get Recommendation
+        </button>
+
+        <p>{response}</p>
+
+      </div>
+
+      <div className="card-container">
+
+        {cards.map((card) => (
+
+          <div
+            className="select-card"
+            key={card.id}
+          >
+
+            <input
+              type="checkbox"
+              className="card-checkbox"
+              checked={selectedCards.includes(card.id)}
+              onChange={() =>
+                handleCheckboxChange(card.id)
+              }
+            />
+
+            <h3>{card.title}</h3>
+
+            <p>{card.description}</p>
+
+          </div>
+
+        ))}
+
+      </div>
+    </>
+
+  );
+}
+
+//page title
+function getPageTitle() {
+
+  switch(currentPage) {
+
+    case "collection":
+      return "My Collections";
+
+    case "create":
+      return "Create Collection";
+
+    case "cards":
+      return "Add Cards";
+
+    case "edit":
+      return "Edit Collections";
+
+    case "others":
+      return "Others Collections";
+
+    case "ai":
+      return "AI Suggestions";
+
+    default:
+      return "Game Center";
+  }
 }
 
   //login
@@ -279,13 +374,14 @@ function addCardToCollection(card) {
           <li onClick={() => setCurrentPage("create")}>Add to Collection</li>
           <li onClick={() => setCurrentPage("edit")}>Edit Collection</li>
           <li onClick={() => setCurrentPage("others")}>Others Collections</li>
+          <li onClick={() => setCurrentPage("ai")}>Ai Suggestions</li>
         </ul>
       </aside>
 
       <div className="main-content" id="right_section">
 
         <nav className="navbar" id="nav">
-          <h1 style={{color: '#374151'}}>{isGuest ? "Guest Collection" : `${username}'s Collection`}</h1>
+          <h1 style={{color: '#374151'}}>{getPageTitle()}</h1>
 
           <div className="nav-links">
             <a href="#">Home</a>
@@ -300,31 +396,24 @@ function addCardToCollection(card) {
         </nav>
 
         <main className="content" id="content_area">
-          <div className="card">
-            <h2>Ask Gemini</h2>
-            <input type="text" placeholder="Enter Text" value={inputText} onChange={(e) => setInputText(e.target.value)}></input>
-            <button onClick={() =>submitToGemini(selectedCards, inputText, setResponse)}>
-              Go
-            </button>
-            <p>{response}</p>
-          </div>
 
-          <div className="card-container">
-        {cards.map((card) => (
-          <div className="select-card" key={card.id}>
-            <input
-              type="checkbox"
-              className="card-checkbox"
-              checked={selectedCards.includes(card.id)}
-              onChange={() => handleCheckboxChange(card.id)}
-            />
+          {currentPage === "collection" &&
+            renderMyCollection()}
 
-            <h3>{card.title}</h3>
-            <p>{card.description}</p>
-          </div>
-        ))}
-      </div>
+          {currentPage === "create" &&
+            renderAddCollection()}
 
+          {currentPage === "cards" &&
+            renderAddCardsPage()}
+
+          {currentPage === "edit" &&
+            renderEditCollection()}
+
+          {currentPage === "others" &&
+            renderOthersCollection()}
+
+          {currentPage === "ai" &&
+            renderAiSuggestions()}
         </main>
       </div>
     </div>
