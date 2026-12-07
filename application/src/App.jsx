@@ -14,21 +14,36 @@ function App() {
   const [isGuest, setIsGuest] = useState(false);
   const [currentPage, setCurrentPage] = useState("collection");
   const [selectedCollection, setSelectedCollection] = useState("");
+  const [selectedCollectionView, setSelectedCollectionView] = useState(null);
   const [newCollection, setNewCollection] = useState("");
 
 
-  const cards =[
-    { id: 1, title: "_id", description: "Tempt with Bunnies" },
-    { id: 2, title: "_id", description: "Endsong's Eviscerator" },
-    { id: 3, title: "-id", description:"Shattered Angel" },
-  ]
+  const games = [
+  { id: 1, title: "Elden Ring"},
+  { id: 2, title: "Baldur's Gate 3"},
+  { id: 3, title: "Cyberpunk 2077"},
+  { id: 4, title: "Stardew Valley"},];
 
   const [collections, setCollections] = useState([
   {
     id: 1,
     name: "Favorites",
-    cards: []
-  }]);
+
+    games: [
+        {
+            id: 1,
+            title: "Elden Ring",
+            review: "Amazing open-world exploration.",
+            rating: 5
+        },
+        {
+            id: 2,
+            title: "Baldur's Gate 3",
+            review: "Fantastic RPG.",
+            rating: 4
+        }
+    ]
+}]);
 
   const publicCollections = [
   {
@@ -77,27 +92,26 @@ function handleCreateAccount(){
 
   //render my collection
   function renderMyCollection() {
+
+  if (selectedCollectionView) {
+
+    return renderCollectionDetails(
+      selectedCollectionView
+    );
+  }
+
   return (
+
     <>
       <h2>My Collections</h2>
 
       {collections.map((collection) => (
-        <div className="card" key={collection.id}>
+
+        <div key={collection.id} className="card" onClick={() => setSelectedCollectionView(collection)}>
           <h3>{collection.name}</h3>
-
           <p>
-            {collection.cards.length} cards in collection
+            {collection.games.length} games
           </p>
-
-          {collection.cards.length > 0 && (
-            <ul>
-              {collection.cards.map((card, index) => (
-                <li key={index}>
-                  {card.description}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       ))}
     </>
@@ -126,22 +140,61 @@ function createCollection() {
 //render add collection
 function renderAddCollection() {
   return (
-    <div className="card">
-      <h2>Create Collection</h2>
+    <>
+      <div className="card">
+        <h2>Create Collection</h2>
+        <input
+          type="text"
+          placeholder="Collection Name"
+          value={newCollection}
+          onChange={(e) =>
+            setNewCollection(e.target.value)
+          }
+        />
+        <button onClick={createCollection}>
+          Create Collection
+        </button>
+      </div>
+      <div className="card">
+        <h2>Add Games</h2>
+        <select
+          value={selectedCollection}
+          onChange={(e) =>
+            setSelectedCollection(e.target.value)
+          }
+        >
+          <option value="">
+            Select Collection
+          </option>
+          {collections.map((collection) => (
+            <option
+              key={collection.id}
+              value={collection.id}
+            >
+              {collection.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="card-container">
+        {games.map((game) => (
 
-      <input
-        type="text"
-        placeholder="Collection Name"
-        value={newCollection}
-        onChange={(e) =>
-          setNewCollection(e.target.value)
-        }
-      />
-
-      <button onClick={createCollection}>
-        Create Collection
-      </button>
-    </div>
+          <div
+            className="select-card"
+            key={game.id}
+          >
+            <h3>{game.title}</h3>
+            <button
+              onClick={() =>
+                addGameToCollection(game)
+              }
+            >
+              Add Game
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -157,24 +210,35 @@ function deleteCollection(id) {
 
 //render delete collection
 function renderEditCollection() {
+
   return (
     <>
       <h2>Edit Collections</h2>
-
       {collections.map((collection) => (
         <div
           key={collection.id}
-          className="card"
-        >
+          className="card">
           <h3>{collection.name}</h3>
-
           <button
             onClick={() =>
               deleteCollection(collection.id)
             }
-          >
-            Delete Collection
+          >Delete Collection
           </button>
+          <hr />
+          {collection.games.map((game) => (
+            <div key={game.id}>
+              {game.title}
+              <button
+                onClick={() =>
+                  removeGame(
+                    collection.id,
+                    game.id
+                  )
+                }
+              >Remove Game</button>
+            </div>
+          ))}
         </div>
       ))}
     </>
@@ -201,11 +265,11 @@ function renderOthersCollection() {
   );
 }
 
-//Add card to collection
-function renderAddCardsPage(card) {
+//add a game in add
+function addGameToCollection(game) {
 
   if (!selectedCollection) {
-    alert("Choose a collection.");
+    alert("Select a collection.");
     return;
   }
 
@@ -213,11 +277,20 @@ function renderAddCardsPage(card) {
     collections.map((collection) => {
 
       if (
-        collection.id === Number(selectedCollection)
+        collection.id ===
+        Number(selectedCollection)
       ) {
+
         return {
           ...collection,
-          cards: [...collection.cards, card]
+          games: [
+            ...collection.games,
+            {
+              ...game,
+              review: "",
+              rating: 0
+            }
+          ]
         };
       }
 
@@ -226,16 +299,49 @@ function renderAddCardsPage(card) {
   );
 }
 
+//remove a game in edit
+function removeGame(
+  collectionId,
+  gameId
+) {
+
+  setCollections(
+
+    collections.map((collection) => {
+
+      if (
+        collection.id === collectionId
+      ) {
+
+        return {
+
+          ...collection,
+
+          games:
+            collection.games.filter(
+
+              (game) =>
+                game.id !== gameId
+
+            )
+
+        };
+      }
+
+      return collection;
+
+    })
+
+  );
+
+}
+
 //AI
 function renderAiSuggestions() {
-
   return (
-
     <>
       <div className="card">
-
         <h2>Ask Gemini</h2>
-
         <input
           type="text"
           placeholder="Enter Text"
@@ -244,7 +350,6 @@ function renderAiSuggestions() {
             setInputText(e.target.value)
           }
         />
-
         <button
           onClick={() =>
             submitToGemini(
@@ -256,40 +361,107 @@ function renderAiSuggestions() {
         >
           Get Recommendation
         </button>
-
         <p>{response}</p>
-
       </div>
-
       <div className="card-container">
-
-        {cards.map((card) => (
-
+        {games.map((game) => (
           <div
             className="select-card"
-            key={card.id}
+            key={game}
           >
-
             <input
               type="checkbox"
               className="card-checkbox"
-              checked={selectedCards.includes(card.id)}
+              checked={selectedCards.includes(game.id)}
               onChange={() =>
-                handleCheckboxChange(card.id)
+                handleCheckboxChange(game.id)
               }
             />
-
-            <h3>{card.title}</h3>
-
-            <p>{card.description}</p>
-
+            <h3>{game.title}</h3>
           </div>
-
         ))}
-
       </div>
     </>
+  );
+}
 
+//edit review
+function updateReview(
+  collectionId,
+  gameId,
+  review,
+  rating
+) {
+
+  setCollections(
+    collections.map((collection) => {
+      if (
+        collection.id === collectionId
+      ) {
+        return {
+          ...collection,
+          games:
+            collection.games.map((game) => {
+              if (
+                game.id === gameId
+              ) {
+                return {
+                  ...game,
+                  review,
+                  rating
+                };
+              }
+              return game;
+            })
+        };
+      }
+      return collection;
+    })
+  );
+}
+
+//review
+function renderCollectionDetails(collection) {
+  return (
+    <>
+      <button onClick={() => setSelectedCollectionView(null)}>
+        Back
+      </button>
+      <h2>{collection.name}</h2>
+      {collection.games.map((game) => (
+        <div className="card" key={game.id}>
+
+          <h3>{game.title}</h3>
+          <p>
+            Rating: ⭐ {game.rating}/5
+          </p>
+          <p>
+            Review:{" "}{game.review}
+          </p>
+        </div>
+      ))}
+          <button onClick={() => {
+
+        const review = prompt(
+          "Enter review",
+          game.review
+        );
+
+        const rating = prompt(
+          "Enter rating 1-5",
+          game.rating
+        );
+
+        updateReview(
+          collection.id,
+          game.id,
+          review,
+          Number(rating)
+        );
+
+      }}
+    >Edit Review</button>
+    </>
   );
 }
 
@@ -302,10 +474,7 @@ function getPageTitle() {
       return "My Collections";
 
     case "create":
-      return "Create Collection";
-
-    case "cards":
-      return "Add Cards";
+      return "Create /Add Collection";
 
     case "edit":
       return "Edit Collections";
@@ -371,7 +540,7 @@ function getPageTitle() {
 
         <ul className="menu">
           <li onClick={() => setCurrentPage("collection")}>My Collection</li>
-          <li onClick={() => setCurrentPage("create")}>Add to Collection</li>
+          <li onClick={() => setCurrentPage("create")}>Create / Add Games</li>
           <li onClick={() => setCurrentPage("edit")}>Edit Collection</li>
           <li onClick={() => setCurrentPage("others")}>Others Collections</li>
           <li onClick={() => setCurrentPage("ai")}>Ai Suggestions</li>
@@ -402,9 +571,6 @@ function getPageTitle() {
 
           {currentPage === "create" &&
             renderAddCollection()}
-
-          {currentPage === "cards" &&
-            renderAddCardsPage()}
 
           {currentPage === "edit" &&
             renderEditCollection()}
@@ -486,5 +652,4 @@ async function submitToGemini( background, userQuestion, setResponse) {
       throw error;
   }
 }
-
 export default App
