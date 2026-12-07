@@ -55,7 +55,7 @@ function App() {
           <div className="card">
             <h2>Ask Gemini</h2>
             <input type="text" placeholder="Enter Text" value={inputText} onChange={(e) => setInputText(e.target.value)}></input>
-            <button onClick={submitToGemini(selectedCards, inputText, setResponse)}>
+            <button onClick={() =>submitToGemini(selectedCards, inputText, setResponse)}>
               Go
             </button>
             <p>{response}</p>
@@ -88,10 +88,11 @@ async function submitToGemini( background, userQuestion, setResponse) {
 
   let instructions = "You are a helpful assistant who is helping users decide on what game they should try next based on what they like. keep responses short with an answer and a justifiation, each being 1-2 sentences."
 
-  const apiKey = "YOUR_GEMINI_API_KEY";
+  const apiKey = "";
 
   const uri = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
+  let backgroundString = background.join("; ")
   const body = {
       systemInstruction: {
           parts: [
@@ -106,7 +107,7 @@ async function submitToGemini( background, userQuestion, setResponse) {
               role: "user",
               parts: [
                   {
-                      text: background
+                      text: backgroundString
                   },
                   {
                       text: userQuestion
