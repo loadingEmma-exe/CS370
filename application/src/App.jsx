@@ -6,7 +6,7 @@ import { myCollections, deleteCollections, addCollection, othersCollection, aiSu
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
   const [inputText, setInputText] = useState("");
-  const [selectedCards, setSelectedCards] = useState([]);
+  const [selectedGames, setSelectedGames] = useState([]);
 
   const [loggedIn, setLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
@@ -81,7 +81,7 @@ function handleCreateAccount(){
 
 //checkbox for search.
   function handleCheckboxChange(cardId) {
-    setSelectedCards((prev) => {
+    setSelectedGames((prev) => {
       if (prev.includes(cardId)) {
         return prev.filter((id) => id !== cardId);
       }
@@ -129,7 +129,7 @@ function createCollection() {
   const collection = {
     id: Date.now(),
     name: newCollection,
-    cards: []
+    games: []
   };
 
   setCollections([...collections, collection]);
@@ -353,7 +353,7 @@ function renderAiSuggestions() {
         <button
           onClick={() =>
             submitToGemini(
-              selectedCards,
+              selectedGames,
               inputText,
               setResponse
             )
@@ -372,7 +372,7 @@ function renderAiSuggestions() {
             <input
               type="checkbox"
               className="card-checkbox"
-              checked={selectedCards.includes(game.id)}
+              checked={selectedGames.includes(game.id)}
               onChange={() =>
                 handleCheckboxChange(game.id)
               }
