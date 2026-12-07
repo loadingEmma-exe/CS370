@@ -367,7 +367,7 @@ function renderAiSuggestions() {
         {games.map((game) => (
           <div
             className="select-card"
-            key={game}
+            key={game.id}
           >
             <input
               type="checkbox"
@@ -440,25 +440,21 @@ function renderCollectionDetails(collection) {
           </p>
         </div>
       ))}
-          <button onClick={() => {
-
+      <button onClick={() => {
         const review = prompt(
           "Enter review",
           game.review
         );
-
         const rating = prompt(
           "Enter rating 1-5",
           game.rating
         );
-
         updateReview(
           collection.id,
           game.id,
           review,
           Number(rating)
         );
-
       }}
     >Edit Review</button>
     </>
