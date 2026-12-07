@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import './App.css'
 
+import { myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion } from './routes';
+
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
   const [inputText, setInputText] = useState("");
@@ -10,12 +12,36 @@ function App() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isGuest, setIsGuest] = useState(false);
+  const [currentPage, setCurrentPage] = useState("collection");
+  const [selectedCollection, setSelectedCollection] = useState("");
+  const [newCollection, setNewCollection] = useState("");
+
 
   const cards =[
     { id: 1, title: "_id", description: "Tempt with Bunnies" },
     { id: 2, title: "_id", description: "Endsong's Eviscerator" },
     { id: 3, title: "-id", description:"Shattered Angel" },
   ]
+
+  const [collections, setCollections] = useState([
+  {
+    id: 1,
+    name: "Favorites",
+    cards: []
+  }]);
+
+  const publicCollections = [
+  {
+    id: 1,
+    owner: "Alice",
+    name: "Commander Deck"
+  },
+  {
+    id: 2,
+    owner: "Bob",
+    name: "Angel Collection"
+  }
+];
 
   //handling login, logout in react return component
 function handleLogin() {
@@ -48,6 +74,157 @@ function handleCreateAccount(){
       return [...prev, cardId];
     });
   }
+
+  //render my collection
+  function renderMyCollection() {
+  return (
+    <>
+      <h2>My Collections</h2>
+
+      {collections.map((collection) => (
+        <div className="card" key={collection.id}>
+          <h3>{collection.name}</h3>
+
+          <p>
+            {collection.cards.length} cards in collection
+          </p>
+
+          {collection.cards.length > 0 && (
+            <ul>
+              {collection.cards.map((card, index) => (
+                <li key={index}>
+                  {card.description}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </>
+  );
+}
+
+//add collection
+function createCollection() {
+
+  if (!newCollection.trim()) {
+    alert("Please enter a name.");
+    return;
+  }
+
+  const collection = {
+    id: Date.now(),
+    name: newCollection,
+    cards: []
+  };
+
+  setCollections([...collections, collection]);
+
+  setNewCollection("");
+}
+
+//render add collection
+function renderAddCollection() {
+  return (
+    <div className="card">
+      <h2>Create Collection</h2>
+
+      <input
+        type="text"
+        placeholder="Collection Name"
+        value={newCollection}
+        onChange={(e) =>
+          setNewCollection(e.target.value)
+        }
+      />
+
+      <button onClick={createCollection}>
+        Create Collection
+      </button>
+    </div>
+  );
+}
+
+//delete collection
+function deleteCollection(id) {
+
+  setCollections(
+    collections.filter(
+      (collection) => collection.id !== id
+    )
+  );
+}
+
+//render delete collection
+function renderEditCollection() {
+  return (
+    <>
+      <h2>Edit Collections</h2>
+
+      {collections.map((collection) => (
+        <div
+          key={collection.id}
+          className="card"
+        >
+          <h3>{collection.name}</h3>
+
+          <button
+            onClick={() =>
+              deleteCollection(collection.id)
+            }
+          >
+            Delete Collection
+          </button>
+        </div>
+      ))}
+    </>
+  );
+}
+
+//renderOthersCollection
+function renderOthersCollection() {
+  return (
+    <>
+      <h2>Community Collections</h2>
+
+      {publicCollections.map((collection) => (
+        <div
+          className="card"
+          key={collection.id}
+        >
+          <h3>{collection.name}</h3>
+
+          <p>Created by {collection.owner}</p>
+        </div>
+      ))}
+    </>
+  );
+}
+
+//Add card to collection
+function addCardToCollection(card) {
+
+  if (!selectedCollection) {
+    alert("Choose a collection.");
+    return;
+  }
+
+  setCollections(
+    collections.map((collection) => {
+
+      if (
+        collection.id === Number(selectedCollection)
+      ) {
+        return {
+          ...collection,
+          cards: [...collection.cards, card]
+        };
+      }
+
+      return collection;
+    })
+  );
+}
 
   //login
   if (!loggedIn) {
