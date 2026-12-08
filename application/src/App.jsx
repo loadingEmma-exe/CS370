@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 import { login, myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion } from './apis.js';
@@ -95,7 +95,6 @@ function handleCreateAccount(){
 
   //render my collection
   function renderMyCollection() {
-    const response = await myCollections(userId)
 
     if (selectedGame) {
       return renderGameDetails(selectedGame);
