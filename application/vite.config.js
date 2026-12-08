@@ -6,7 +6,11 @@ export default defineConfig({
   plugins: [react()],
 
   server: {
-    host: '0.0.0.0',
-    port: 5173
+    host: "0.0.0.0",
+    hmr: {
+      host: "localhost",
+      protocol: "ws",
+      port: 5173
+    }
   }
 })

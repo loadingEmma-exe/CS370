@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
-    displayname VARCHAR(50) UNIQUE NOT NULL
+    displayname VARCHAR(50) UNIQUE NOT NULL,
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(50) NOT NULL
 );
@@ -25,6 +25,23 @@ CREATE TABLE IF NOT EXISTS games (
     wargames_rank INTEGER
 );
 
+CREATE TABLE IF NOT EXISTS owned (
+    id SERIAL PRIMARY KEY,
+
+    game_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+
+    FOREIGN KEY (game_id)
+        REFERENCES owned(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    UNIQUE (game_id, user_id)
+);
+
 CREATE TABLE IF NOT EXISTS reviews (
     id SERIAL PRIMARY KEY,
 
@@ -43,24 +60,6 @@ CREATE TABLE IF NOT EXISTS reviews (
 
     UNIQUE (owned_id)
 );
-
-CREATE TABLE IF NOT EXISTS owned (
-    id SERIAL PRIMARY KEY,
-
-    game_id INTEGER NOT NULL,
-    user_id INTEGER NOT NULL,
-
-    FOREIGN KEY (game_id)
-        REFERENCES owned(id)
-        ON DELETE CASCADE,
-
-    FOREIGN KEY (user_id)
-        REFERENCES users(id)
-        ON DELETE CASCADE,
-
-    UNIQUE (game_id, user_id)
-);
-
 
 
 INSERT INTO users (displayname, username, password)

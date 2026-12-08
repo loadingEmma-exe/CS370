@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 
-import { myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion } from './routes';
+import { login, myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion } from './apis.js';
 
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
@@ -9,12 +9,15 @@ function App() {
   const [selectedGames, setSelectedGames] = useState([]);
 
   const [loggedIn, setLoggedIn] = useState(false);
+  const [displayName, setDisplayName] = useState(null);
   const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState("")
+  const [userId, setUserId] = useState(null)
   const [isGuest, setIsGuest] = useState(false);
   const [currentPage, setCurrentPage] = useState("collection");
 
   const [myGames, setMyGames] = useState([]);
+  const [othersGames, setOthersGames] = useState([])
   const [selectedGame, setSelectedGame] = useState(null);
   const [searchText, setSearchText] = useState("");
 
@@ -41,15 +44,33 @@ function App() {
 ];
 
 //handling login, logout in react return component
-function handleLogin() {
+async function handleLogin() {
   if (username.trim() === "" || password.trim() === "") {
     alert("Please enter a username and password.");
     return;
   }
 
   // Later you can replace this with a database/API call
-  setLoggedIn(true);
+  let result = await login({username, password});
+  let user = result.data[0]
+  if (user.id){
+    setUserId(user.id)
+    setDisplayName(user.displayname)
+    setLoggedIn(true)
+  }else(
+    alert('incorrect username or password')
+  )
 }
+
+
+useEffect(() => {
+  async function loadCollection() {
+    const response = await myCollections(userId)
+    setMyGames(response.data)
+  }
+
+  loadCollection()
+}, [userId])
 
 //handle create account
 function handleCreateAccount(){
@@ -74,282 +95,275 @@ function handleCreateAccount(){
 
   //render my collection
   function renderMyCollection() {
+    const response = await myCollections(userId)
 
-  if (selectedGame) {
-    return renderGameDetails(selectedGame);
-  }
+    if (selectedGame) {
+      return renderGameDetails(selectedGame);
+    }
 
-  return (
-    <>
-      <h2>My Collection</h2>
-      <div className="collection-grid">
-        {myGames.map((game) => (
-          <div
-            key={game.owned_id}
-            className="collection-card"
-            onClick={() =>
-              setSelectedGame(game)
-            }
-          >
-            <h3>{game.gamename}</h3>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-//game details
-function renderGameDetails(game) {
-  return (
-    <>
-      <button
-        className="back-btn"
-        onClick={() =>
-          setSelectedGame(null)
-        }
-      >
-        Back
-      </button>
-      <h2>{game.gamename}</h2>
-      <button
-        onClick={() =>
-          addReview(game.owned_id)
-        }
-      >
-        Add Review
-      </button>
-      <button
-        className="danger-btn"
-        onClick={() =>
-          removeGame(game.owned_id)
-        }
-      >
-        Remove Game
-      </button>
-      {game.reviews.length === 0 && (
-        <div className="card">
-          <p>
-          No reviews yet.
-          </p>
-        </div>
-      )}
-      {game.reviews.map((review) => (
-        <div
-          className="card"
-          key={review.id}
-        >
-          <h3>{review.title}</h3>
-          <p>
-          Rating: {review.rating}/10
-          </p>
-          <p>
-          {review.date}
-          </p>
-          <p>
-          {review.content}
-          </p>
-        </div>
-      ))}
-    </>
-  );
-}
-
-//renderOthersCollection
-function renderOthersCollection() {
-  return (
-    <>
-      <h2>Others Collections</h2>
-      {publicCollections.map((user) => (
-        <div
-          className="card"
-          key={user.username}
-        >
-          <h3>
-            {user.username}'s Collection
-          </h3>
-          {user.games.map((game) => (
+    return (
+      <>
+        <h2>My Collection</h2>
+        <div className="collection-grid">
+          {myGames.map((game) => (
             <div
-              className="select-card"
-              key={game.gamename}
+              key={game.id}
+              className="collection-card"
+              onClick={() =>
+                setSelectedGame(game)
+              }
             >
-              {game.gamename}
+              <h3>{game.name}</h3>
             </div>
           ))}
         </div>
-      ))}
-    </>
-  );
-}
-
-//add game
-function addGame(game) {
-  const exists = myGames.some(
-    g => g.gamename === game.title
-  );
-  if (exists) {
-    return;
+      </>
+    );
   }
-  setMyGames([
-    ...myGames,
-    {
-      owned_id: Date.now(),
-      username,
-      gamename: game.title,
-      reviews: []
-    }
-  ]);
-}
 
-//render games
-function renderAddGames() {
-  const filteredGames =
-  games.filter((game) =>
-    game.title
-      .toLowerCase()
-      .includes(searchText.toLowerCase())
-  );
-
-  return (
-    <>
-      <div className="card">
-        <h2>Add Games</h2>
-        <input
-          type="text"
-          placeholder="Search Games"
-          value={searchText}
-          onChange={(e) =>
-            setSearchText(
-              e.target.value
-            )
-          }
-        />
-      </div>
-      <div className="card-container">
-        {filteredGames.map((game) => (
-          <div
-            key={game.id}
-            className="select-card"
-          >
-            <h3>{game.title}</h3>
-            <button
-              onClick={() =>
-                addGame(game)
-              }
-            >
-              Add Game
-            </button>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
-//AI
-function renderAiSuggestions() {
-  return (
-    <>
-      <div className="card">
-        <h2>Ask Gemini</h2>
-        <input
-          type="text"
-          placeholder="Enter Text"
-          value={inputText}
-          onChange={(e) =>
-            setInputText(e.target.value)
-          }
-        />
+//game details
+  function renderGameDetails(game) {
+    return (
+      <>
+        <h2>{game.gamename}</h2>
         <button
           onClick={() =>
-            submitToGemini(
-              selectedGames,
-              inputText,
-              setResponse
-            )
+            addReview(game.owned_id)
           }
         >
-          Get Recommendation
+          Add Review
         </button>
-        <p>{response}</p>
-      </div>
-      <div className="card-container">
-        {games.map((game) => (
+        <button
+          className="danger-btn"
+          onClick={() =>
+            removeGame(game.owned_id)
+          }
+        >
+          Remove Game
+        </button>
+        {game.reviews.length === 0 && (
+          <div className="card">
+            <p>
+            No reviews yet.
+            </p>
+          </div>
+        )}
+        {game.reviews.map((review) => (
           <div
-            className="select-card"
-            key={game.id}
+            className="card"
+            key={review.id}
           >
-            <input
-              type="checkbox"
-              className="card-checkbox"
-              checked={selectedGames.includes(game.id)}
-              onChange={() =>
-                handleCheckboxChange(game.id)
-              }
-            />
-            <h3>{game.title}</h3>
+            <h3>{review.name}</h3>
+            <p>
+            Rating: {review.rating}/10
+            </p>
+            <p>
+            {review.date}
+            </p>
+            <p>
+            {review.content}
+            </p>
           </div>
         ))}
-      </div>
-    </>
-  );
-}
-
-//page title
-function getPageTitle() {
-
-  switch(currentPage) {
-
-    case "collection":
-      return "My Collection";
-
-    case "create":
-      return "Add Games";
-
-    case "others":
-      return "Others Collections";
-
-    case "ai":
-      return "AI Suggestions";
-
-    default:
-      return "Game Center";
+      </>
+    );
   }
-}
 
-//add review
-function addReview(gameId) {
- const review = {
-  id: Date.now(),
-  rating: Number(prompt("Rating")),
-  title: prompt("Title"),
-  date: new Date().toLocaleDateString(),
-  content: prompt("Review")
- };
+  //renderOthersCollection
+  function renderOthersCollection() {
+    return (
+      <>
+        <h2>Others Collections</h2>
+        {publicCollections.map((user) => (
+          <div
+            className="card"
+            key={user.username}
+          >
+            <h3>
+              {user.username}'s Collection
+            </h3>
+            {user.games.map((game) => (
+              <div
+                className="select-card"
+                key={game.gamename}
+              >
+                {game.gamename}
+              </div>
+            ))}
+          </div>
+        ))}
+      </>
+    );
+  }
 
- setMyGames(
-  myGames.map((game) => {
-   if (game.owned_id === gameId) {
-    return {
-     ...game,
-     reviews: [...game.reviews, review]
-    };
-   }
-   return game;
-  })
- );
-}
+  //add game
+  function addGame(game) {
+    const exists = myGames.some(
+      g => g.gamename === game.title
+    );
+    if (exists) {
+      return;
+    }
+    setMyGames([
+      ...myGames,
+      {
+        owned_id: Date.now(),
+        username,
+        gamename: game.title,
+        reviews: []
+      }
+    ]);
+  }
 
-//remove game
-function removeGame(id) {
- setMyGames(
-  myGames.filter(
-   (game) =>
-    game.owned_id !== id
-  )
- );
- setSelectedGame(null);
-}
+  //render games
+  function renderAddGames() {
+    const filteredGames =
+    games.filter((game) =>
+      game.title
+        .toLowerCase()
+        .includes(searchText.toLowerCase())
+    );
+
+    return (
+      <>
+        <div className="card">
+          <h2>Add Games</h2>
+          <input
+            type="text"
+            placeholder="Search Games"
+            value={searchText}
+            onChange={(e) =>
+              setSearchText(
+                e.target.value
+              )
+            }
+          />
+        </div>
+        <div className="card-container">
+          {filteredGames.map((game) => (
+            <div
+              key={game.id}
+              className="select-card"
+            >
+              <h3>{game.title}</h3>
+              <button
+                onClick={() =>
+                  addGame(game)
+                }
+              >
+                Add Game
+              </button>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  //AI
+  function renderAiSuggestions() {
+    return (
+      <>
+        <div className="card">
+          <h2>Ask Gemini</h2>
+          <input
+            type="text"
+            placeholder="Enter Text"
+            value={inputText}
+            onChange={(e) =>
+              setInputText(e.target.value)
+            }
+          />
+          <button
+            onClick={() =>
+              submitToGemini(
+                selectedGames,
+                inputText,
+                setResponse
+              )
+            }
+          >
+            Get Recommendation
+          </button>
+          <p>{response}</p>
+        </div>
+        <div className="card-container">
+          {games.map((game) => (
+            <div
+              className="select-card"
+              key={game.id}
+            >
+              <input
+                type="checkbox"
+                className="card-checkbox"
+                checked={selectedGames.includes(game.id)}
+                onChange={() =>
+                  handleCheckboxChange(game.id)
+                }
+              />
+              <h3>{game.title}</h3>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  //page title
+  function getPageTitle() {
+
+    switch(currentPage) {
+
+      case "collection":
+        return "My Collection";
+
+      case "create":
+        return "Add Games";
+
+      case "others":
+        return "Others Collections";
+
+      case "ai":
+        return "AI Suggestions";
+
+      default:
+        return "Game Center";
+    }
+  }
+
+  //add review
+  function addReview(gameId) {
+  const review = {
+    id: Date.now(),
+    rating: Number(prompt("Rating")),
+    title: prompt("Title"),
+    date: new Date().toLocaleDateString(),
+    content: prompt("Review")
+  };
+
+  setMyGames(
+    myGames.map((game) => {
+    if (game.owned_id === gameId) {
+      return {
+      ...game,
+      reviews: [...game.reviews, review]
+      };
+    }
+    return game;
+    })
+  );
+  }
+
+  //remove game
+  function removeGame(id) {
+  setMyGames(
+    myGames.filter(
+    (game) =>
+      game.owned_id !== id
+    )
+  );
+  setSelectedGame(null);
+  }
 
   //login
   if (!loggedIn) {

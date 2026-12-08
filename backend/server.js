@@ -17,7 +17,6 @@ const pool = new Pool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
 });
-const client = await pool.connect()
 
 let apiKey
 
@@ -29,12 +28,16 @@ try{
 
 app.post('/api/users/login', async (req,res) => {
     try{
+        console.log(req.body)
         const { username, password } = req.body
+        console.log(username)
+        console.log(password)
 
-        const result = await client.query(
+        const result = await pool.query(
             `SELECT id, displayname FROM USERS WHERE username = $1 AND password = $2`,[username, password]
         );
-
+        console.log(result)
+        console.log(result.rows)
         res.status(200).json(result.rows)
     }catch(err){
         res.status(500).json(err)
@@ -44,7 +47,7 @@ app.post('/api/myCollection', async (req,res) => {
     try{
         const { id } = req.body
 
-        const collection = await client.query(
+        const collection = await pool.query(
             `SELECT
                 owned.*,
                 games.name,
@@ -71,7 +74,7 @@ app.post('/api/deleteCollection', async (req,res) => {
     try{
         const { user_id, game_id } = req.body
 
-        const confirmation = await client.query(
+        const confirmation = await pool.query(
             `DELETE FROM OWNED WHERE user_id = $1 AND game_id = $2 RETURNING *`,[user_id, game_id]
         )
 
@@ -84,7 +87,7 @@ app.post('/api/addCollection', async (req,res) => {
     try{
         const { user_id, game_id } = req.body
   
-        const confirmation = await client.query(
+        const confirmation = await pool.query(
             'INSERT INTO OWNED(user_id, game_id) VALUES ($1, $2) RETURNING *',[user_id, game_id]
         )
         res.status(200).json(confirmation.rows)
@@ -100,8 +103,8 @@ app.post('/api/aisuggestion', async (req,res) => {
 
         const { user_id, query_request } = req.body
 
-        const games = await client.query('SELECT name, bayesaverage FROM games')
-        const reviews = await client.query(
+        const games = await pool.query('SELECT name, bayesaverage FROM games')
+        const reviews = await pool.query(
             `SELECT
                 reviews.*,
                 games.name
@@ -185,7 +188,7 @@ app.post('/api/aisuggestion', async (req,res) => {
 app.post('/api/othersCollection', async (req,res) => {
     try{
         const { user_id } = req.body
-        const collections = await client.query(
+        const collections = await pool.query(
             `SELECT
                 owned.id,
                 users.displayname,
@@ -214,7 +217,7 @@ app.post('/api/othersCollection', async (req,res) => {
 })
 app.get('/api/games', async (req,res) => {
     try{
-        const games = await client.query('SELECT id, name, bayesaverage, is_expansion FROM games')
+        const games = await pool.query('SELECT id, name, bayesaverage, is_expansion FROM games')
 
         res.status(200).json(games)
     }catch(err){
@@ -225,7 +228,7 @@ app.post('/api/review/delete', async (req, res) => {
     try{
         const { review_id } = req.body
 
-        const confirmation = client.query('DELETE FROM reviews WHERE id = $1 RETURNING *',[review_id])
+        const confirmation = pool.query('DELETE FROM reviews WHERE id = $1 RETURNING *',[review_id])
 
         res.status(200).json(confirmation)
     }catch(err){
@@ -236,7 +239,7 @@ app.post('/api/reviews/getall', async (req, res) => {
     try{
         const { owned_id } = req.body
 
-        const reviews = client.query('SELECT * FROM reviews WHERE owned_id = $1',[owned_id])
+        const reviews = pool.query('SELECT * FROM reviews WHERE owned_id = $1',[owned_id])
 
         res.status(200).json(reviews)
     }catch(err){

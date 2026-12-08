@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+export async function login(data){
+    return await axios.post("http://localhost:3000/api/users/login", data)
+}
+
 export async function myCollections(data){
     return await axios.post("http://localhost:3000/api/myCollection", data)
+}
+
+export async function othersCollection(data){
+    return await axios.post("http://localhost:3000/api/othersCollection", data)
 }
 
 export async function deleteCollections(data){
