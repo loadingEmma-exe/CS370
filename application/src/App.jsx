@@ -126,6 +126,12 @@ function App() {
               }
             >
               <h3>{game.name}</h3>
+              <div>
+                {game.average_rating && `Average Rating: ${game.average_rating}`}
+              </div>
+              <div>
+                Number of Ratings: {game.review_count}
+              </div>
             </div>
           ))}
         </div>
@@ -191,16 +197,15 @@ function App() {
             className="collection-card"
             key={game.owned_id}
           >
-            <h3>{game.username}</h3>
+            <h3>{game.name}</h3>
             <p>
-              <strong>User:</strong> {game.name}
+              <strong>User:</strong> {game.displayname}
             </p>
             <p>
               <strong>Reviews:</strong> {game.review_count || 0}
             </p>
             <p>
-              <strong>Average Rating:</strong>{" "}
-              {game.avg_rating ?? "N/A"}
+              {game.average_rating && <><strong>Average Rating:</strong>{` ${game.average_rating}`}</>}
             </p>
           </div>
         ))}
@@ -342,22 +347,20 @@ function App() {
   //add review
   async function addReview(owned_id) {
     const review_rating = Number(prompt("Rating"));
-    const review_text = prompt("Review")
+    const review_text = prompt("Review");
 
     try {
-      await reviewAdd({review_rating, review_text, owned_id});
+      await reviewAdd({
+        review_rating,
+        review_text,
+        owned_id
+      });
 
       setRefresh(prev => prev + 1);
 
     } catch (err) {
       console.error(err);
     }
-      const refreshedGame = updatedGames.find(
-        game => game.owned_id === game.Id
-      );
-      setSelectedGame(refreshedGame);
-      return updatedGames;
-    };
   }
 
   //remove game
@@ -463,70 +466,3 @@ function App() {
     </>
   );
 }
-
-//submit to gemini advice panel
-async function submitToGemini( background, userQuestion, setResponse) {
-
-  let instructions = "You are a helpful assistant who is helping users decide on what game they should try next based on what they like. keep responses short with an answer and a justifiation, each being 1-2 sentences."
-
-  const apiKey = "";
-
-  const uri = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
-
-  let backgroundString = background.join("; ")
-  const body = {
-      systemInstruction: {
-          parts: [
-              {
-                  text: instructions
-              }
-          ]
-      },
-
-      contents: [
-          {
-              role: "user",
-              parts: [
-                  {
-                      text: backgroundString
-                  },
-                  {
-                      text: userQuestion
-                  }
-              ]
-          }
-      ],
-
-      generationConfig: {
-          maxOutputTokens: 100,
-          temperature: 0
-      }
-  };
-
-  try {
-      const response = await fetch(uri, {
-          method: "POST",
-          headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify(body)
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-          throw new Error(result.error?.message || "Gemini API request failed");
-      }
-
-      setResponse( result.candidates[0].content.parts
-        .map(part => part.text || "")
-        .join("")
-      )
-
-  } catch (error) {
-      console.error("Gemini Error:", error);
-      throw error;
-  }
-}
-export default App
