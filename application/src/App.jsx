@@ -200,8 +200,15 @@ function App() {
                 e.target.value
               )
             }
-            style={
-            }
+            style={{
+              width: "100%",
+              maxWidth: "500px",
+              fontSize: "1.2rem",
+              padding: "12px 16px",
+              borderRadius: "8px",
+              border: "1px solid #ccc",
+              marginBottom: "20px"
+            }}
           />
       <div className="others-grid">
         {othersGames.filter(
@@ -271,6 +278,15 @@ function App() {
                 e.target.value
               )
             }
+            style={{
+              width: "100%",
+              maxWidth: "500px",
+              fontSize: "1.2rem",
+              padding: "12px 16px",
+              borderRadius: "8px",
+              border: "1px solid #ccc",
+              marginBottom: "20px"
+            }}
           />
         </div>
         <div className="card-container">
