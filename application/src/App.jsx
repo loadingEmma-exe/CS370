@@ -14,6 +14,7 @@ function App() {
   const [password, setPassword] = useState("")
   const [userId, setUserId] = useState(null)
   const [currentPage, setCurrentPage] = useState("collection");
+  const [refresh, setRefresh] = useState(0)
 
   const [searchedGames, setSearchedGames] = useState("")
   const [myGames, setMyGames] = useState([]);
@@ -34,13 +35,16 @@ function App() {
     }
 
     loadOthersCollections()
-  }, [userId])
+  }, [userId, refresh])
 
   //get games from the api
   useEffect(() => {
+    if(!userId){
+      return;
+    }
     async function loadGames() {
       try {
-        const response = await getGames()
+        const response = await getGames({searchText, userId})
         console.log("games:", response)
         setSearchedGames(response.data)
       } catch (error) {
@@ -49,7 +53,7 @@ function App() {
     }
 
     loadGames()
-  }, [userId]) //empty, runs once and never again since empty. 
+  }, [searchText, refresh, userId]) //empty, runs once and never again since empty. 
 
   useEffect(() => {
     async function loadCollections() {
@@ -60,7 +64,7 @@ function App() {
     }
 
     loadCollections()
-  }, [userId])
+  }, [userId, refresh])
 
   const games = [
     "elden ring"
@@ -217,15 +221,9 @@ function App() {
     if (exists) {
       return;
     }
-    setMyGames(prev => [
-      ...prev,
-      {
-        owned_id: Date.now(),
-        username,
-        name: game,
-        reviews: []
-      }
-    ]);
+    const gameId = game.id
+    addCollection({userId, gameId})
+    setRefresh(prev => {prev++});
   }
 
   //render games

@@ -24,8 +24,8 @@ export async function aiSuggestion(data){
     return await axios.post("http://localhost:3000/api/aiSuggestion", data)
 }
 
-export async function getGames(){
-    return await axios.get("http://localhost:3000/api/games")
+export async function getGames(data){
+    return await axios.post("http://localhost:3000/api/games", data)
 }
 
 export async function reviewDelete(data){

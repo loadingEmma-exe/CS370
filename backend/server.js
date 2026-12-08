@@ -83,10 +83,10 @@ app.post('/api/deleteCollection', async (req,res) => {
 })
 app.post('/api/addCollection', async (req,res) => {
     try{
-        const { user_id, game_id } = req.body
+        const { userId, gameId } = req.body
   
         const confirmation = await pool.query(
-            'INSERT INTO OWNED(user_id, game_id) VALUES ($1, $2) RETURNING *',[user_id, game_id]
+            'INSERT INTO OWNED(user_id, game_id) VALUES ($1, $2) RETURNING *',[userId, gameId]
         )
         res.status(200).json(confirmation.rows)
     }catch(err){
@@ -214,15 +214,49 @@ app.post('/api/othersCollection', async (req,res) => {
         res.status(500).json(err)
     }
 })
-app.get('/api/games', async (req,res) => {
-    try{
-        const games = await pool.query('SELECT id, name, bayesaverage, is_expansion FROM games LIMIT 100')
-        console.log("games: ", games)
+app.post('/api/games', async (req,res) => {
+    try {
+        const { userId, searchText = "" } = req.body
+
+        console.log("uid ",userId)
+        console.log("search ",searchText)
+        let query = `
+            SELECT
+                g.id,
+                g.name,
+                g.bayesaverage,
+                g.is_expansion
+            FROM games g
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM owned o
+                WHERE o.game_id = g.id
+                AND o.user_id = $1
+            )
+        `
+        console.log("YO!")
+        let values = [userId]
+        console.log("values ",values)
+        if (searchText) {
+            query += ` AND g.name ILIKE $2`
+            values.push(`%${searchText}%`)
+        }
+        console.log("YIP")
+        query += `
+            ORDER BY g.bayesaverage DESC
+            LIMIT 100
+        `
+
+        console.log("query: ",query)
+        console.log("values: ",values)
+        const games = await pool.query(query, values)
+
         res.status(200).json(games.rows)
-    }catch(err){
+    } catch(err) {
         res.status(500).json(err)
     }
 })
+
 app.post('/api/review/delete', async (req, res) => {
     try{
         const {review_id} = req.body
