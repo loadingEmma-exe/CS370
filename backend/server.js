@@ -86,10 +86,10 @@ app.post('/api/myCollection', async (req,res) => {
 })
 app.post('/api/deleteCollection', async (req,res) => {
     try{
-        const { user_id, game_id } = req.body
+        const { owned_id } = req.body
 
         const confirmation = await pool.query(
-            `DELETE FROM OWNED WHERE user_id = $1 AND game_id = $2 RETURNING *`,[user_id, game_id]
+            `DELETE FROM OWNED WHERE id = $1 RETURNING *`,[owned_id]
         )
 
         res.status(200).json(confirmation.rows)

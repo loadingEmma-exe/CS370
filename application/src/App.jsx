@@ -401,14 +401,9 @@ function App() {
   }
 
   //remove game
-  function removeGame(id) {
-  setMyGames(
-    myGames.filter(
-    (game) =>
-      game.owned_id !== id
-    )
-  );
-  setSelectedGame(null);
+  function removeGame(owned_id) {
+    deleteCollections(owned_id)
+    setRefresh(prev => prev+1)
   }
 
   //login
