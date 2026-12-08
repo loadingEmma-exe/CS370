@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-import { login, myCollections, deleteCollections, addCollection, othersCollection, getGames } from './apis.js';
+import { login, myCollections, deleteCollections, addCollection, othersCollection, getGames, reviewAdd } from './apis.js';
 
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
@@ -21,6 +21,7 @@ function App() {
   const [othersGames, setOthersGames] = useState([])
   const [selectedGame, setSelectedGame] = useState(null);
   const [searchText, setSearchText] = useState("");
+  
 
   //others collection
   useEffect(() => {
@@ -136,6 +137,10 @@ function App() {
   function renderGameDetails(game) {
     return (
       <>
+      <button className="back-btn" onClick={() => setSelectedGame(null)}>
+        Back to Collection
+      </button>
+
         <h2>{game.name}</h2>
         <button
           onClick={() =>
@@ -144,22 +149,17 @@ function App() {
         >
           Add Review
         </button>
-        <button
-          className="danger-btn"
-          onClick={() =>
-            removeGame(game.owned_id)
-          }
-        >
+        <button className="danger-btn" onClick={() => removeGame(game.owned_id)}>
           Remove Game
         </button>
-        {game.reviews.length === 0 && (
+        {(!game.reviews || game.reviews.length === 0) && (
           <div className="card">
             <p>
             No reviews yet.
             </p>
           </div>
         )}
-        {game.reviews.map((review) => (
+        {game.reviews?.map((review) => (
           <div
             className="card"
             key={review.id}
@@ -340,26 +340,24 @@ function App() {
   }
 
   //add review
-  function addReview(gameId) {
-  const review = {
-    id: null,
-    rating: Number(prompt("Rating")),
-    title: prompt("Title"),
-    date: new Date().toLocaleDateString(),
-    content: prompt("Review")
-  };
+  async function addReview(owned_id) {
+    const review_rating = Number(prompt("Rating"));
+    const review_text = prompt("Review")
 
-  setMyGames(
-    myGames.map((game) => {
-    if (game.owned_id === gameId) {
-      return {
-      ...game,
-      reviews: [...game.reviews, review]
-      };
+    try {
+      await reviewAdd({review_rating, review_text, owned_id});
+
+      setRefresh(prev => prev + 1);
+
+    } catch (err) {
+      console.error(err);
     }
-    return game;
-    })
-  );
+      const refreshedGame = updatedGames.find(
+        game => game.owned_id === game.Id
+      );
+      setSelectedGame(refreshedGame);
+      return updatedGames;
+    };
   }
 
   //remove game
