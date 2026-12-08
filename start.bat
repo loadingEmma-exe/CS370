@@ -60,8 +60,8 @@ kubectl delete pods --all -n project
 if errorlevel 1 goto error
 
 echo.
-echo Waiting 15 Seconds...
-timeout /t 15 /nobreak > nul
+echo Waiting 3 Seconds...
+timeout /t 3 /nobreak > nul
 
 echo.
 echo =====================

@@ -14,6 +14,7 @@ function App() {
   const [password, setPassword] = useState("")
   const [userId, setUserId] = useState(null)
   const [currentPage, setCurrentPage] = useState("collection");
+  const [refresh, setRefresh] = useState(0)
 
   const [searchedGames, setSearchedGames] = useState("")
   const [myGames, setMyGames] = useState([]);
@@ -34,13 +35,16 @@ function App() {
     }
 
     loadOthersCollections()
-  }, [userId])
+  }, [userId, refresh])
 
   //get games from the api
   useEffect(() => {
+    if(!userId){
+      return;
+    }
     async function loadGames() {
       try {
-        const response = await getGames()
+        const response = await getGames({searchText, userId})
         console.log("games:", response)
         setSearchedGames(response.data)
       } catch (error) {
@@ -49,7 +53,7 @@ function App() {
     }
 
     loadGames()
-  }, [userId]) //empty, runs once and never again since empty. 
+  }, [searchText, refresh, userId]) //empty, runs once and never again since empty. 
 
    const games = [{
       owned_id: 1,
@@ -65,7 +69,7 @@ function App() {
     }
 
     loadCollections()
-  }, [userId])
+  }, [userId, refresh])
 
 
   //handling login, logout in react return component
@@ -212,22 +216,17 @@ function App() {
   );}
 
   //add game
-  function addGame(game) {
+  async function addGame(game) {
     const exists = myGames.some(
       g => g.name === game.name
     );
     if (exists) {
       return;
     }
-    setMyGames(prev => [
-      ...prev,
-      {
-        owned_id: Date.now(),
-        username,
-        name: game,
-        reviews: []
-      }
-    ]);
+    console.log("game: ",game)
+    const gameId = game.id
+    await addCollection({userId, gameId})
+    setRefresh(prev => prev+1);
   }
 
   //render games
