@@ -125,6 +125,12 @@ function App() {
               }
             >
               <h3>{game.name}</h3>
+              <div>
+                {game.average_rating && `Average Rating: ${game.average_rating}`}
+              </div>
+              <div>
+                Number of Ratings: {game.review_count}
+              </div>
             </div>
           ))}
         </div>
@@ -191,16 +197,15 @@ function App() {
             className="collection-card"
             key={game.owned_id}
           >
-            <h3>{game.username}</h3>
+            <h3>{game.name}</h3>
             <p>
-              <strong>User:</strong> {game.name}
+              <strong>User:</strong> {game.displayname}
             </p>
             <p>
               <strong>Reviews:</strong> {game.review_count || 0}
             </p>
             <p>
-              <strong>Average Rating:</strong>{" "}
-              {game.avg_rating ?? "N/A"}
+              {game.average_rating && <><strong>Average Rating:</strong>{` ${game.average_rating}`}</>}
             </p>
           </div>
         ))}

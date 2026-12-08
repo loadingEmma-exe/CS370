@@ -56,9 +56,7 @@ CREATE TABLE IF NOT EXISTS reviews (
 
     FOREIGN KEY (owned_id)
         REFERENCES owned(id)
-        ON DELETE CASCADE,
-
-    UNIQUE (owned_id)
+        ON DELETE CASCADE
 );
 
 

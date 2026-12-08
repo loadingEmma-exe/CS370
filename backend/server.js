@@ -46,18 +46,34 @@ app.post('/api/myCollection', async (req,res) => {
 
         const collection = await pool.query(
             `SELECT
-                owned.*,
+                owned.id AS owned_id,
+                owned.user_id,
+                owned.game_id,
                 games.name,
-                AVG(reviews.rating) AS average_rating
+
+                COUNT(reviews.id) AS review_count,
+
+                ROUND(
+                    AVG(reviews.rating),
+                    2
+                ) AS average_rating
+
             FROM owned
+
             JOIN games
                 ON owned.game_id = games.id
+
             LEFT JOIN reviews
                 ON reviews.owned_id = owned.id
+
             WHERE owned.user_id = $1
+
             GROUP BY
                 owned.id,
+                owned.user_id,
+                owned.game_id,
                 games.name
+
             ORDER BY games.name ASC`,
             [userId]
         )
@@ -191,29 +207,70 @@ app.post('/api/othersCollection', async (req,res) => {
         const {userId} = req.body
         const collections = await pool.query(
             `SELECT
-                owned.id,
+                owned.id AS owned_id,
+
                 users.displayname,
+
                 games.name,
-                AVG(reviews.rating) AS average_rating
+
+                COUNT(reviews.id) AS review_count,
+
+                ROUND(
+                    AVG(reviews.rating),
+                    2
+                ) AS average_rating
+
             FROM owned
+
             JOIN users
                 ON owned.user_id = users.id
+
             JOIN games
                 ON owned.game_id = games.id
+
             LEFT JOIN reviews
                 ON reviews.owned_id = owned.id
+
             WHERE owned.user_id != $1
+
             GROUP BY
                 owned.id,
                 users.displayname,
                 games.name
-            ORDER BY users.displayname ASC;`,[userId]
+
+            ORDER BY
+                users.displayname ASC,
+                games.name ASC;`,[userId]
         )
         console.log(collections.rows)
         res.status(200).json(collections.rows)
     }
     catch(err){
         res.status(500).json(err)
+    }
+})
+app.post('/api/review/add', async (req,res) => {
+    try {
+        const { owned_id, review_text, review_rating } = req.body
+
+        const review = await pool.query(
+            `INSERT INTO reviews (
+                owned_id,
+                rating,
+                review_text
+            )
+            VALUES ($1, $2, $3)
+            RETURNING *`,
+            [owned_id, review_rating, review_text]
+        )
+
+        res.status(200).json(review.rows)
+    }
+    catch(err) {
+        console.error(err)
+        res.status(500).json({
+            error: err.message
+        })
     }
 })
 app.post('/api/games', async (req,res) => {
