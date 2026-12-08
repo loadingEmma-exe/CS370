@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-import { login, myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion } from './apis.js';
+import { login, myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion, getGames } from './apis.js';
 
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
@@ -20,6 +20,7 @@ function App() {
   const [othersGames, setOthersGames] = useState([])
   const [selectedGame, setSelectedGame] = useState(null);
   const [searchText, setSearchText] = useState("");
+  const [aiGames, setAiGames] = useState([]);
 
   const games = [
   { id: 1, title: "Elden Ring"},
@@ -27,62 +28,73 @@ function App() {
   { id: 3, title: "Cyberpunk 2077"},
   { id: 4, title: "Stardew Valley"},];
 
-  const publicCollections = [
-  {
-    username: "Alice",
-    games: [
-      {
-        gamename: "Elden Ring",
-        avgreview: 8.4
-      },
-      {
-        gamename: "Cyberpunk 2077",
-        avgreview: 7.2
+  //others collection
+  useEffect(() => {
+    async function loadOthersCollections() {
+      try {
+        const response = await othersCollection()
+        setOthersGames(response.data)
+      } catch (error) {
+        console.error(error)
       }
-    ]
-  }
-];
+    }
 
-//handling login, logout in react return component
-async function handleLogin() {
-  if (username.trim() === "" || password.trim() === "") {
-    alert("Please enter a username and password.");
-    return;
-  }
+    loadOthersCollections()
+  }, [])
 
-  // Later you can replace this with a database/API call
-  let result = await login({username, password});
-  let user = result.data[0]
-  if (user.id){
-    setUserId(user.id)
-    setDisplayName(user.displayname)
-    setLoggedIn(true)
-  }else(
-    alert('incorrect username or password')
-  )
-}
+  //get games from the api
+  useEffect(() => {
+    async function loadGames() {
+      try {
+        const response = await getGames()
+        setMyGames(response.data)
+      } catch (error) {
+        console.error(error)
+      }
+    }
 
+    loadGames()
+  }, [userId]) //empty, runs once and never again since empty. 
 
-useEffect(() => {
-  async function loadCollection() {
-    const response = await myCollections(userId)
-    setMyGames(response.data)
-  }
+  //handling login, logout in react return component
+  async function handleLogin() {
+    if (username.trim() === "" || password.trim() === "") {
+      alert("Please enter a username and password.");
+      return;
+    }
 
-  loadCollection()
-}, [userId])
-
-//handle create account
-function handleCreateAccount(){
-  if (username.trim() === "" || password.trim() === "") {
-    alert("Enter a username and password.");
-    return;
+    // Later you can replace this with a database/API call
+    let result = await login({username, password});
+    let user = result.data[0]
+    if (user.id){
+      setUserId(user.id)
+      setDisplayName(user.displayname)
+      setLoggedIn(true)
+    }else(
+      alert('incorrect username or password')
+    )
   }
 
-  alert(`Account created for ${username}`);
-}
+  useEffect(() => {
+    async function loadCollections() {
+      const response = await myCollections(userId)
+      setMyGames(response.data)
+    }
 
-//checkbox for search.
+    loadCollections()
+  }, [userId])
+
+  //handle create account
+  function handleCreateAccount(){
+    if (username.trim() === "" || password.trim() === "") {
+      alert("Enter a username and password.");
+      return;
+    }
+
+    alert(`Account created for ${username}`);
+  } 
+
+  //checkbox for search.
   function handleCheckboxChange(cardId) {
     setSelectedGames((prev) => {
       if (prev.includes(cardId)) {
@@ -173,7 +185,7 @@ function handleCreateAccount(){
     return (
       <>
         <h2>Others Collections</h2>
-        {publicCollections.map((user) => (
+        {otherGames.map((user) => (
           <div
             className="card"
             key={user.username}
@@ -287,7 +299,7 @@ function handleCreateAccount(){
           <p>{response}</p>
         </div>
         <div className="card-container">
-          {games.map((game) => (
+          {aiGames.map((game) => (
             <div
               className="select-card"
               key={game.id}
