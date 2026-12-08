@@ -21,7 +21,7 @@ spec:
       containers:
       - name: postgres
 
-        image: postgres:16
+        image: postgresproject:latest
 
         env:
         - name: POSTGRES_USER
