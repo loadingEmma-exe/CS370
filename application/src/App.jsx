@@ -60,8 +60,6 @@ export default function App() {
     async function loadCollections() {
       const response = await myCollections({userId})
 
-      const allreviews = await reviewGetAll(selectedGame.owner_id)
-      setReviews(allreviews)
 
       console.log("myGames ",response.data)
       setMyGames(response.data)
@@ -126,7 +124,7 @@ export default function App() {
               key={game.id}
               className="collection-card"
               onClick={() =>
-                setSelectedGame(game)
+                clickGame(game)
               }
             >
               <h3>{game.name}</h3>
@@ -143,6 +141,12 @@ export default function App() {
     );
   }
 
+ async function clickGame(game){
+    
+    const allreviews = await reviewGetAll(game.owner_id)
+    setReviews(allreviews)
+    setSelectedGame(game)
+  }
 //game details
   function renderGameDetails(game) {
     return (
