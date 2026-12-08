@@ -100,7 +100,7 @@ app.post('/api/aisuggestion', async (req,res) => {
 
         const { user_id, query_request } = req.body
 
-        const games = await client.query('SELECT name, bayesaverage FROM GAMES')
+        const games = await client.query('SELECT name, bayesaverage FROM games')
         const reviews = await client.query(
             `SELECT
                 reviews.*,
