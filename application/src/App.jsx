@@ -48,6 +48,7 @@ function App() {
     async function loadGames() {
       try {
         const response = await getGames()
+        console.log("games:", response)
         setMyGames(response.data)
       } catch (error) {
         console.error(error)

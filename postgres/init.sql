@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS owned (
     user_id INTEGER NOT NULL,
 
     FOREIGN KEY (game_id)
-        REFERENCES owned(id)
+        REFERENCES games(id)
         ON DELETE CASCADE,
 
     FOREIGN KEY (user_id)
@@ -68,8 +68,7 @@ VALUES
     ('bob', 'bob', 'password'),
     ('charlie', 'charlie', 'password'),
     ('dave', 'dave', 'password')
-ON CONFLICT (username) DO NOTHING;
-ON CONFLICT (displayname) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 COPY games(
     id,
