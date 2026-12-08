@@ -221,5 +221,27 @@ app.get('/api/games', async (req,res) => {
         res.status(500).json(err)
     }
 })
+app.post('/api/review/delete', async (req, res) => {
+    try{
+        const { review_id } = req.body
+
+        const confirmation = client.query('DELETE FROM reviews WHERE id = $1 RETURNING *',[review_id])
+
+        res.status(200).json(confirmation)
+    }catch(err){
+        res.status(500).json(err)
+    }
+})
+app.post('/api/reviews/getall', async (req, res) => {
+    try{
+        const { owned_id } = req.body
+
+        const reviews = client.query('SELECT * FROM reviews WHERE owned_id = $1',[owned_id])
+
+        res.status(200).json(reviews)
+    }catch(err){
+        res.status(500).json(err)
+    }
+})
 
 app.listen(3000)
