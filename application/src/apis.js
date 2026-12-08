@@ -36,3 +36,7 @@ export async function reviewGetAll(data){
     return await axios.post("http://localhost:3000/api/review/getall", data)
 }
 
+export async function reviewAdd(data){
+    return await axios.post("http://localhost:3000/api/review/add", data)
+}
+

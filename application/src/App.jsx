@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-import { login, myCollections, deleteCollections, addCollection, othersCollection, getGames } from './apis.js';
+import { login, myCollections, deleteCollections, addCollection, othersCollection, getGames, reviewAdd } from './apis.js';
 
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
@@ -21,6 +21,7 @@ function App() {
   const [othersGames, setOthersGames] = useState([])
   const [selectedGame, setSelectedGame] = useState(null);
   const [searchText, setSearchText] = useState("");
+  
 
   //others collection
   useEffect(() => {
@@ -142,6 +143,10 @@ function App() {
   function renderGameDetails(game) {
     return (
       <>
+      <button className="back-btn" onClick={() => setSelectedGame(null)}>
+        Back to Collection
+      </button>
+
         <h2>{game.name}</h2>
         <button
           onClick={() =>
@@ -150,22 +155,17 @@ function App() {
         >
           Add Review
         </button>
-        <button
-          className="danger-btn"
-          onClick={() =>
-            removeGame(game.owned_id)
-          }
-        >
+        <button className="danger-btn" onClick={() => removeGame(game.owned_id)}>
           Remove Game
         </button>
-        {game.reviews.length === 0 && (
+        {(!game.reviews || game.reviews.length === 0) && (
           <div className="card">
             <p>
             No reviews yet.
             </p>
           </div>
         )}
-        {game.reviews.map((review) => (
+        {game.reviews?.map((review) => (
           <div
             className="card"
             key={review.id}
@@ -382,26 +382,22 @@ function App() {
   }
 
   //add review
-  function addReview(gameId) {
-  const review = {
-    id: Date.now(),
-    rating: Number(prompt("Rating")),
-    title: prompt("Title"),
-    date: new Date().toLocaleDateString(),
-    content: prompt("Review")
-  };
+  async function addReview(owned_id) {
+    const review_rating = Number(prompt("Rating"));
+    const review_text = prompt("Review");
 
-  setMyGames(
-    myGames.map((game) => {
-    if (game.owned_id === gameId) {
-      return {
-      ...game,
-      reviews: [...game.reviews, review]
-      };
+    try {
+      await reviewAdd({
+        review_rating,
+        review_text,
+        owned_id
+      });
+
+      setRefresh(prev => prev + 1);
+
+    } catch (err) {
+      console.error(err);
     }
-    return game;
-    })
-  );
   }
 
   //remove game
@@ -507,70 +503,3 @@ function App() {
     </>
   );
 }
-
-//submit to gemini advice panel
-async function submitToGemini( background, userQuestion, setResponse) {
-
-  let instructions = "You are a helpful assistant who is helping users decide on what game they should try next based on what they like. keep responses short with an answer and a justifiation, each being 1-2 sentences."
-
-  const apiKey = "";
-
-  const uri = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
-
-  let backgroundString = background.join("; ")
-  const body = {
-      systemInstruction: {
-          parts: [
-              {
-                  text: instructions
-              }
-          ]
-      },
-
-      contents: [
-          {
-              role: "user",
-              parts: [
-                  {
-                      text: backgroundString
-                  },
-                  {
-                      text: userQuestion
-                  }
-              ]
-          }
-      ],
-
-      generationConfig: {
-          maxOutputTokens: 100,
-          temperature: 0
-      }
-  };
-
-  try {
-      const response = await fetch(uri, {
-          method: "POST",
-          headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify(body)
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-          throw new Error(result.error?.message || "Gemini API request failed");
-      }
-
-      setResponse( result.candidates[0].content.parts
-        .map(part => part.text || "")
-        .join("")
-      )
-
-  } catch (error) {
-      console.error("Gemini Error:", error);
-      throw error;
-  }
-}
-export default App
