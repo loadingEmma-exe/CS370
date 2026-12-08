@@ -15,7 +15,7 @@ function App() {
   const [userId, setUserId] = useState(null)
   const [currentPage, setCurrentPage] = useState("collection");
   const [refresh, setRefresh] = useState(0)
-
+  const [otherSearch, setOtherSearch] = useState("")
   const [searchedGames, setSearchedGames] = useState("")
   const [myGames, setMyGames] = useState([]);
   const [othersGames, setOthersGames] = useState([])
@@ -191,21 +191,42 @@ function App() {
   return (
     <>
       <h2>Others Collections</h2>
+      <input
+            type="text"
+            placeholder="Search Games or Users"
+            value={otherSearch}
+            onChange={(e) =>
+              setOtherSearch(
+                e.target.value
+              )
+            }
+            style={
+            }
+          />
       <div className="others-grid">
-        {othersGames.map((game) => (
+        {othersGames.filter(
+          (game) =>
+            game.name.toLowerCase().includes(otherSearch.toLowerCase()) ||
+            game.displayname.toLowerCase().includes(otherSearch.toLowerCase())
+        )
+        .map((game) => (
           <div
             className="collection-card"
             key={game.owned_id}
           >
             <h3>{game.name}</h3>
+
             <p>
               <strong>User:</strong> {game.displayname}
             </p>
+
             <p>
               <strong>Reviews:</strong> {game.review_count || 0}
             </p>
+
             <p>
-              {game.average_rating && <><strong>Average Rating:</strong>{` ${game.average_rating}`}</>}
+              <strong>Average Rating:</strong>{" "}
+              {game.average_rating ?? "N/A"}
             </p>
           </div>
         ))}
