@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-import { login, myCollections, deleteCollections, addCollection, othersCollection, getGames, reviewAdd } from './apis.js';
+import { login, myCollections, deleteCollections, addCollection, othersCollection, getGames, reviewAdd, reviewGetAll } from './apis.js';
 
-function App() {
+export default function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
   const [inputText, setInputText] = useState("");
   const [selectedGames, setSelectedGames] = useState([]);
@@ -15,7 +15,7 @@ function App() {
   const [userId, setUserId] = useState(null)
   const [currentPage, setCurrentPage] = useState("collection");
   const [refresh, setRefresh] = useState(0)
-  const [otherSearch, setOtherSearch] = useState("")
+  const [reviews, setReviews] = useState([])
   const [searchedGames, setSearchedGames] = useState("")
   const [myGames, setMyGames] = useState([]);
   const [othersGames, setOthersGames] = useState([])
@@ -59,6 +59,10 @@ function App() {
   useEffect(() => {
     async function loadCollections() {
       const response = await myCollections({userId})
+
+      const allreviews = await reviewGetAll(selectedGame.owner_id)
+      setReviews(allreviews)
+
       console.log("myGames ",response.data)
       setMyGames(response.data)
     }
@@ -127,7 +131,7 @@ function App() {
             >
               <h3>{game.name}</h3>
               <div>
-                {game.average_rating && `Average Rating: ${game.average_rating}`}
+                {game.average_rating && `Average Rating: ${game.average_rating}/10`}
               </div>
               <div>
                 Number of Ratings: {game.review_count}
@@ -170,7 +174,6 @@ function App() {
             className="card"
             key={review.id}
           >
-            <h3>{review.name}</h3>
             <p>
             Rating: {review.rating}/10
             </p>
@@ -191,42 +194,21 @@ function App() {
   return (
     <>
       <h2>Others Collections</h2>
-      <input
-            type="text"
-            placeholder="Search Games or Users"
-            value={otherSearch}
-            onChange={(e) =>
-              setOtherSearch(
-                e.target.value
-              )
-            }
-            style={
-            }
-          />
       <div className="others-grid">
-        {othersGames.filter(
-          (game) =>
-            game.name.toLowerCase().includes(otherSearch.toLowerCase()) ||
-            game.displayname.toLowerCase().includes(otherSearch.toLowerCase())
-        )
-        .map((game) => (
+        {othersGames.map((game) => (
           <div
             className="collection-card"
             key={game.owned_id}
           >
             <h3>{game.name}</h3>
-
             <p>
               <strong>User:</strong> {game.displayname}
             </p>
-
             <p>
               <strong>Reviews:</strong> {game.review_count || 0}
             </p>
-
             <p>
-              <strong>Average Rating:</strong>{" "}
-              {game.average_rating ?? "N/A"}
+              {game.average_rating && <><strong>Average Rating:</strong>{` ${game.average_rating}`}</>}
             </p>
           </div>
         ))}
