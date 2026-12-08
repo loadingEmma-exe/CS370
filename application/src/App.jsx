@@ -23,7 +23,8 @@ function App() {
   useEffect(() => {
     async function loadOthersCollections() {
       try {
-        const response = await othersCollection()
+        console.log("othersCollection: ", userId)
+        const response = await othersCollection({userId})
         setOthersGames(response.data)
       } catch (error) {
         console.error(error)
@@ -31,7 +32,7 @@ function App() {
     }
 
     loadOthersCollections()
-  }, [])
+  }, [userId])
 
   //get games from the api
   useEffect(() => {
@@ -46,6 +47,17 @@ function App() {
 
     loadGames()
   }, [userId]) //empty, runs once and never again since empty. 
+
+  useEffect(() => {
+    async function loadCollections() {
+      const response = await myCollections({userId})
+      console.log(response)
+      console.log(response.data)
+      setMyGames(response.data)
+    }
+
+    loadCollections()
+  }, [userId])
 
   //handling login, logout in react return component
   async function handleLogin() {
@@ -65,15 +77,6 @@ function App() {
       alert('incorrect username or password')
     )
   }
-
-  useEffect(() => {
-    async function loadCollections() {
-      const response = await myCollections(userId)
-      setMyGames(response.data)
-    }
-
-    loadCollections()
-  }, [userId])
 
   //handle create account
   function handleCreateAccount(){

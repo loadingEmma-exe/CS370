@@ -30,14 +30,10 @@ app.post('/api/users/login', async (req,res) => {
     try{
         console.log(req.body)
         const { username, password } = req.body
-        console.log(username)
-        console.log(password)
 
         const result = await pool.query(
             `SELECT id, displayname FROM USERS WHERE username = $1 AND password = $2`,[username, password]
         );
-        console.log(result)
-        console.log(result.rows)
         res.status(200).json(result.rows)
     }catch(err){
         res.status(500).json(err)
@@ -45,7 +41,8 @@ app.post('/api/users/login', async (req,res) => {
 })
 app.post('/api/myCollection', async (req,res) => {
     try{
-        const { id } = req.body
+        console.log("req", req.body)
+        const {userId} = req.body
 
         const collection = await pool.query(
             `SELECT
@@ -62,9 +59,10 @@ app.post('/api/myCollection', async (req,res) => {
                 owned.id,
                 games.name
             ORDER BY games.name ASC`,
-            [id]
+            [userId]
         )
 
+        console.log("collection", collection.rows)
         res.status(200).json(collection.rows)
     }catch(err){
         res.status(500).json(err)
@@ -187,7 +185,8 @@ app.post('/api/aisuggestion', async (req,res) => {
 })
 app.post('/api/othersCollection', async (req,res) => {
     try{
-        const { user_id } = req.body
+        console.log(req.body)
+        const {userId} = req.body
         const collections = await pool.query(
             `SELECT
                 owned.id,
@@ -206,9 +205,9 @@ app.post('/api/othersCollection', async (req,res) => {
                 owned.id,
                 users.displayname,
                 games.name
-            ORDER BY users.displayname ASC;`,[user_id]
+            ORDER BY users.displayname ASC;`,[userId]
         )
-
+        console.log(collections.rows)
         res.status(200).json(collections.rows)
     }
     catch(err){
@@ -219,29 +218,29 @@ app.get('/api/games', async (req,res) => {
     try{
         const games = await pool.query('SELECT id, name, bayesaverage, is_expansion FROM games')
 
-        res.status(200).json(games)
+        res.status(200).json(games.rows)
     }catch(err){
         res.status(500).json(err)
     }
 })
 app.post('/api/review/delete', async (req, res) => {
     try{
-        const { review_id } = req.body
+        const {review_id} = req.body
 
         const confirmation = pool.query('DELETE FROM reviews WHERE id = $1 RETURNING *',[review_id])
 
-        res.status(200).json(confirmation)
+        res.status(200).json(confirmation.rows)
     }catch(err){
         res.status(500).json(err)
     }
 })
 app.post('/api/reviews/getall', async (req, res) => {
     try{
-        const { owned_id } = req.body
+        const {owned_id} = req.body
 
         const reviews = pool.query('SELECT * FROM reviews WHERE owned_id = $1',[owned_id])
 
-        res.status(200).json(reviews)
+        res.status(200).json(reviews.rows)
     }catch(err){
         res.status(500).json(err)
     }
