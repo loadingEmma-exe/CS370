@@ -85,7 +85,8 @@ app.get('api/addCollection', async (req,res) => {
 })
 app.get('api/aisuggestion', async (req,res) => {
     try{
-        const { user_id, query_request }
+        const { user_id, query_request } = req.body
+
         
     }
 })
