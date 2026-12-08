@@ -212,5 +212,14 @@ app.post('/api/othersCollection', async (req,res) => {
         res.status(500).json(err)
     }
 })
+app.get('/api/games', async (req,res) => {
+    try{
+        const games = await client.query('SELECT id, name, bayesaverage, is_expansion FROM games')
+
+        res.status(200).json(games)
+    }catch(err){
+        res.status(500).json(err)
+    }
+})
 
 app.listen(3000)
