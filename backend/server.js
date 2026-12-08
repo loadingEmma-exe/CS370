@@ -216,7 +216,7 @@ app.post('/api/othersCollection', async (req,res) => {
 })
 app.get('/api/games', async (req,res) => {
     try{
-        const games = await pool.query('SELECT id, name, bayesaverage, is_expansion FROM games')
+        const games = await pool.query('SELECT id, name, bayesaverage, is_expansion FROM games LIMIT 100')
         console.log("games: ", games)
         res.status(200).json(games.rows)
     }catch(err){

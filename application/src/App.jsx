@@ -15,6 +15,7 @@ function App() {
   const [userId, setUserId] = useState(null)
   const [currentPage, setCurrentPage] = useState("collection");
 
+  const [searchedGames, setSearchedGames] = useState("")
   const [myGames, setMyGames] = useState([]);
   const [othersGames, setOthersGames] = useState([])
   const [selectedGame, setSelectedGame] = useState(null);
@@ -41,7 +42,7 @@ function App() {
       try {
         const response = await getGames()
         console.log("games:", response)
-        setMyGames(response.data)
+        setSearchedGames(response.data)
       } catch (error) {
         console.error(error)
       }
@@ -216,8 +217,8 @@ function App() {
     if (exists) {
       return;
     }
-    setMyGames([
-      ...myGames,
+    setMyGames(prev => [
+      ...prev,
       {
         owned_id: Date.now(),
         username,
@@ -231,7 +232,7 @@ function App() {
   function renderAddGames() {
     
     const filteredGames =
-    myGames.filter((game) =>
+    searchedGames.filter((game) =>
       game.name
         .toLowerCase()
         .includes(searchText.toLowerCase())
@@ -258,7 +259,7 @@ function App() {
               key={game.id}
               className="select-card"
             >
-              <h3>{game.title}</h3>
+              <h3>{game.name}</h3>
               <button
                 onClick={() =>
                   addGame(game)
