@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
+    displayname VARCHAR(50) UNIQUE NOT NULL
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(50) NOT NULL
 );
@@ -27,8 +28,7 @@ CREATE TABLE IF NOT EXISTS games (
 CREATE TABLE IF NOT EXISTS reviews (
     id SERIAL PRIMARY KEY,
 
-    game_id INTEGER NOT NULL,
-    user_id INTEGER NOT NULL,
+    owned_id INTEGER NOT NULL,
 
     rating INTEGER NOT NULL
         CHECK (rating BETWEEN 1 AND 10),
@@ -37,8 +37,21 @@ CREATE TABLE IF NOT EXISTS reviews (
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
+    FOREIGN KEY (owned_id)
+        REFERENCES owned(id)
+        ON DELETE CASCADE,
+
+    UNIQUE (owned_id)
+);
+
+CREATE TABLE IF NOT EXISTS owned (
+    id SERIAL PRIMARY KEY,
+
+    game_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+
     FOREIGN KEY (game_id)
-        REFERENCES games(id)
+        REFERENCES owned(id)
         ON DELETE CASCADE,
 
     FOREIGN KEY (user_id)
@@ -48,10 +61,35 @@ CREATE TABLE IF NOT EXISTS reviews (
     UNIQUE (game_id, user_id)
 );
 
-INSERT INTO users (username, password)
+
+
+INSERT INTO users (displayname, username, password)
 VALUES
-    ('alice', 'password'),
-    ('bob', 'password'),
-    ('charlie', 'password'),
-    ('dave', 'password')
+    ('alice', 'alice', 'password'),
+    ('bob', 'bob', 'password'),
+    ('charlie', 'charlie', 'password'),
+    ('dave', 'dave', 'password')
 ON CONFLICT (username) DO NOTHING;
+ON CONFLICT (displayname) DO NOTHING;
+
+COPY games(
+    id,
+    name,
+    yearpublished,
+    rank,
+    bayesaverage,
+    average,
+    usersrated,
+    is_expansion,
+    abstracts_rank,
+    cgs_rank,
+    childrensgames_rank,
+    familygames_rank,
+    partygames_rank,
+    strategygames_rank,
+    thematic_rank,
+    wargames_rank
+)
+FROM '/docker-entrypoint-initdb.d/boardgames_ranks.csv'
+DELIMITER ','
+CSV HEADER;
