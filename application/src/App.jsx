@@ -50,6 +50,11 @@ function App() {
     loadGames()
   }, [userId]) //empty, runs once and never again since empty. 
 
+   const games = [{
+      owned_id: 1,
+      name: "elden ring"
+    }];
+
   useEffect(() => {
     async function loadCollections() {
       const response = await myCollections({userId})
@@ -61,9 +66,6 @@ function App() {
     loadCollections()
   }, [userId])
 
-  const games = [
-    "elden ring"
-  ];
 
   //handling login, logout in react return component
   async function handleLogin() {
