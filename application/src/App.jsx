@@ -58,17 +58,12 @@ function App() {
   useEffect(() => {
     async function loadCollections() {
       const response = await myCollections({userId})
-      console.log(response)
-      console.log(response.data)
-      setMyGames(/*response.data*/games)
+      console.log("myGames ",response.data)
+      setMyGames(response.data)
     }
 
     loadCollections()
   }, [userId, refresh])
-
-  const games = [
-    "elden ring"
-  ];
 
   //handling login, logout in react return component
   async function handleLogin() {
