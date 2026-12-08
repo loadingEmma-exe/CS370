@@ -1,32 +1,23 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-import { login, myCollections, deleteCollections, addCollection, othersCollection, aiSuggestion, getGames } from './apis.js';
+import { login, myCollections, deleteCollections, addCollection, othersCollection, getGames } from './apis.js';
 
 function App() {
   const [response, setResponse] = useState("Enter a question and I will respond!")
   const [inputText, setInputText] = useState("");
   const [selectedGames, setSelectedGames] = useState([]);
-
+  const [isGuest, setIsGuest] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
-  const [displayName, setDisplayName] = useState(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("")
   const [userId, setUserId] = useState(null)
-  const [isGuest, setIsGuest] = useState(false);
   const [currentPage, setCurrentPage] = useState("collection");
 
   const [myGames, setMyGames] = useState([]);
   const [othersGames, setOthersGames] = useState([])
   const [selectedGame, setSelectedGame] = useState(null);
   const [searchText, setSearchText] = useState("");
-  const [aiGames, setAiGames] = useState([]);
-
-  const games = [
-  { id: 1, title: "Elden Ring"},
-  { id: 2, title: "Baldur's Gate 3"},
-  { id: 3, title: "Cyberpunk 2077"},
-  { id: 4, title: "Stardew Valley"},];
 
   //others collection
   useEffect(() => {
@@ -124,7 +115,7 @@ function App() {
                 setSelectedGame(game)
               }
             >
-              <h3>{game.name}</h3>
+              <h3>{game.gamename}</h3>
             </div>
           ))}
         </div>
@@ -182,30 +173,31 @@ function App() {
 
   //renderOthersCollection
   function renderOthersCollection() {
-    return (
-      <>
-        <h2>Others Collections</h2>
-        {otherGames.map((user) => (
+  return (
+    <>
+      <h2>Others Collections</h2>
+      <div className="others-grid">
+        {othersGames.map((game) => (
           <div
-            className="card"
-            key={user.username}
+            className="collection-card"
+            key={game.owned_id}
           >
-            <h3>
-              {user.username}'s Collection
-            </h3>
-            {user.games.map((game) => (
-              <div
-                className="select-card"
-                key={game.gamename}
-              >
-                {game.gamename}
-              </div>
-            ))}
+            <h3>{game.username}</h3>
+            <p>
+              <strong>User:</strong> {game.gamename}
+            </p>
+            <p>
+              <strong>Reviews:</strong> {game.review_count || 0}
+            </p>
+            <p>
+              <strong>Average Rating:</strong>{" "}
+              {game.avg_rating ?? "N/A"}
+            </p>
           </div>
         ))}
-      </>
-    );
-  }
+      </div>
+    </>
+  );}
 
   //add game
   function addGame(game) {
@@ -299,7 +291,7 @@ function App() {
           <p>{response}</p>
         </div>
         <div className="card-container">
-          {aiGames.map((game) => (
+          {myGames.map((game) => (
             <div
               className="select-card"
               key={game.id}
@@ -307,9 +299,9 @@ function App() {
               <input
                 type="checkbox"
                 className="card-checkbox"
-                checked={selectedGames.includes(game.id)}
+                checked={selectedGames.includes(game.gamename)}
                 onChange={() =>
-                  handleCheckboxChange(game.id)
+                  handleCheckboxChange(game.gamename)
                 }
               />
               <h3>{game.title}</h3>
@@ -436,7 +428,7 @@ function App() {
 
         <nav className="navbar" id="nav">
           <h1 style={{color: '#374151'}}>{getPageTitle()}</h1>
-
+          <p style={{color: '#6b7280', marginTop: '4px'}}>{isGuest ? "Welcome, Guest" : `Welcome, ${username}`}</p>
           <div className="nav-links">
             <a href="#">Home</a>
             <a href="#" onClick={(e) => { 
