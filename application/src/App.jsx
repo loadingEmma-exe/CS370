@@ -214,16 +214,17 @@ function App() {
   );}
 
   //add game
-  function addGame(game) {
+  async function addGame(game) {
     const exists = myGames.some(
       g => g.name === game.name
     );
     if (exists) {
       return;
     }
+    console.log("game: ",game)
     const gameId = game.id
-    addCollection({userId, gameId})
-    setRefresh(prev => {prev++});
+    await addCollection({userId, gameId})
+    setRefresh(prev => prev+1);
   }
 
   //render games

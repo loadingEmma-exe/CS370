@@ -83,11 +83,13 @@ app.post('/api/deleteCollection', async (req,res) => {
 })
 app.post('/api/addCollection', async (req,res) => {
     try{
+        console.log(req.body)
         const { userId, gameId } = req.body
   
         const confirmation = await pool.query(
             'INSERT INTO OWNED(user_id, game_id) VALUES ($1, $2) RETURNING *',[userId, gameId]
         )
+        
         res.status(200).json(confirmation.rows)
     }catch(err){
         res.status(500).json(err)
