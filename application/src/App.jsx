@@ -124,7 +124,7 @@ function App() {
                 setSelectedGame(game)
               }
             >
-              <h3>{game.gamename}</h3>
+              <h3>{game.name}</h3>
             </div>
           ))}
         </div>
@@ -136,7 +136,7 @@ function App() {
   function renderGameDetails(game) {
     return (
       <>
-        <h2>{game.gamename}</h2>
+        <h2>{game.name}</h2>
         <button
           onClick={() =>
             addReview(game.owned_id)
@@ -193,7 +193,7 @@ function App() {
           >
             <h3>{game.username}</h3>
             <p>
-              <strong>User:</strong> {game.gamename}
+              <strong>User:</strong> {game.name}
             </p>
             <p>
               <strong>Reviews:</strong> {game.review_count || 0}
@@ -211,7 +211,7 @@ function App() {
   //add game
   function addGame(game) {
     const exists = myGames.some(
-      g => g.gamename === game.title
+      g => g.name === game.name
     );
     if (exists) {
       return;
@@ -221,7 +221,7 @@ function App() {
       {
         owned_id: Date.now(),
         username,
-        gamename: game.title,
+        name: game,
         reviews: []
       }
     ]);
@@ -229,9 +229,10 @@ function App() {
 
   //render games
   function renderAddGames() {
+    
     const filteredGames =
     myGames.filter((game) =>
-      game.title
+      game.name
         .toLowerCase()
         .includes(searchText.toLowerCase())
     );
@@ -308,9 +309,9 @@ function App() {
               <input
                 type="checkbox"
                 className="card-checkbox"
-                checked={selectedGames.includes(game.gamename)}
+                checked={selectedGames.includes(game.name)}
                 onChange={() =>
-                  handleCheckboxChange(game.gamename)
+                  handleCheckboxChange(game.name)
                 }
               />
               <h3>{game.title}</h3>
