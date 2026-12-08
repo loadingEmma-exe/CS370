@@ -8,6 +8,7 @@ function App() {
   const [inputText, setInputText] = useState("");
   const [selectedGames, setSelectedGames] = useState([]);
   const [isGuest, setIsGuest] = useState(false);
+  const [displayName, setDisplayName] = useState("");
   const [loggedIn, setLoggedIn] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("")
@@ -53,11 +54,15 @@ function App() {
       const response = await myCollections({userId})
       console.log(response)
       console.log(response.data)
-      setMyGames(response.data)
+      setMyGames(/*response.data*/games)
     }
 
     loadCollections()
   }, [userId])
+
+  const games = [
+    "elden ring"
+  ];
 
   //handling login, logout in react return component
   async function handleLogin() {
@@ -224,7 +229,7 @@ function App() {
   //render games
   function renderAddGames() {
     const filteredGames =
-    games.filter((game) =>
+    myGames.filter((game) =>
       game.title
         .toLowerCase()
         .includes(searchText.toLowerCase())
@@ -431,7 +436,7 @@ function App() {
 
         <nav className="navbar" id="nav">
           <h1 style={{color: '#374151'}}>{getPageTitle()}</h1>
-          <p style={{color: '#6b7280', marginTop: '4px'}}>{isGuest ? "Welcome, Guest" : `Welcome, ${username}`}</p>
+          <p style={{color: '#6b7280', marginTop: '4px'}}>{isGuest ? "Welcome, Guest" : `Welcome, ${displayName}`}</p>
           <div className="nav-links">
             <a href="#">Home</a>
             <a href="#" onClick={(e) => { 
