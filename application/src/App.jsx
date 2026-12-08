@@ -55,22 +55,15 @@ function App() {
     loadGames()
   }, [searchText, refresh, userId]) //empty, runs once and never again since empty. 
 
-   const games = [{
-      owned_id: 1,
-      name: "elden ring"
-    }];
-
   useEffect(() => {
     async function loadCollections() {
       const response = await myCollections({userId})
-      console.log(response)
-      console.log(response.data)
-      setMyGames(/*response.data*/games)
+      console.log("myGames ",response.data)
+      setMyGames(response.data)
     }
 
     loadCollections()
   }, [userId, refresh])
-
 
   //handling login, logout in react return component
   async function handleLogin() {
@@ -349,7 +342,7 @@ function App() {
   //add review
   function addReview(gameId) {
   const review = {
-    id: Date.now(),
+    id: null,
     rating: Number(prompt("Rating")),
     title: prompt("Title"),
     date: new Date().toLocaleDateString(),
